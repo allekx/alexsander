@@ -1,12 +1,19 @@
 # CLAUDE.md — Identidade Web
 
-Guia de desenvolvimento do site institucional da **Identidade Web** (criação de sites profissionais, link na bio e presença digital para pequenas empresas no Brasil). Deploy via **GitHub Pages** em **`www.identidadeweb.com`** (`CNAME` na raiz). O apex `identidadeweb.com` deve redirecionar para `www` no DNS/registrador; canônicos, sitemap, JSON-LD e links públicos usam `https://www.identidadeweb.com/`.
+Guia de desenvolvimento do site institucional da **Identidade Web** (criação de sites profissionais, link na bio e presença digital para pequenas empresas no Brasil). Site público em **`https://www.identidadeweb.com/`** (GitHub Pages, `CNAME` → `www.identidadeweb.com`). Apex `identidadeweb.com` redireciona para `www` (308). Canônicos, sitemap, JSON-LD e links públicos usam o host `www`.
+
+### Produção (estado atual)
+
+- **Deploy:** fases 1–9 publicadas em GitHub Pages (home, bio, cases, serviços, conteúdos, SEO técnico).
+- **Verificado em produção:** `robots.txt`, `sitemap.xml` (24 URLs), `llms.txt`, WebP do portfólio/Bob.
+- **Google Search Console:** propriedade conectada; sitemap `sitemap.xml` enviado e OK.
+- **Sitemap público:** `https://www.identidadeweb.com/sitemap.xml`
 
 ---
 
 ## Visão geral do projeto
 
-- **Stack:** HTML5 + CSS3 + JavaScript puro. **Sem build tooling, sem package.json, sem dependências.**
+- **Stack:** HTML5 + CSS3 + JavaScript puro. **Sem build no site** (raiz sem `package.json`). Ferramentas pontuais opcionais em `scripts/` (ex.: validação pós-deploy).
   - `index.html` e `bio/index.html`: CSS e JS **embutidos**.
   - Cases (`projetos/`), serviços (`servicos/`) e artigos (`conteudos/`): CSS e JS **compartilhados** (`projetos/case.css` + `projetos/case.js`).
 - **Deploy:** GitHub Pages (arquivo `CNAME` → `www.identidadeweb.com`).
@@ -30,6 +37,8 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── sitemap.xml                   ← 24 URLs indexáveis públicas
 ├── llms.txt                      ← Referência institucional (sem garantia de citação em IAs)
 ├── CNAME
+├── .gitignore                    ← ignora scripts/node_modules/
+├── scripts/                      ← validação (phase9-validate.mjs), opcional
 └── prints/                       ← uso interno, não no sitemap
 ```
 
@@ -65,8 +74,17 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - Logos em marquee CSS + JS (espaçamento em `margin-right` nos itens).
 - Portfólio `#projetos`: Shekinah, Celus, Loja LM.
 - Cases em `projetos/` com a mesma identidade.
-- Problema, solução, serviços (cards linkam para `servicos/`), seção **Diferenciais** (`#numeros`).
+- Problema, solução, **serviços** (`#servicos`), **Diferenciais** (`#numeros`).
 - **Sem seção de depoimentos fictícios** na home.
+
+### Seção `#servicos` (“Estrutura digital completa…”)
+- Grid de **10** `.service-card` com links para `servicos/*.html`.
+- **Ver mais:** `.services-grid-wrap` + botão `#servicos-ver-mais` (`.services-more-btn` com seta). Recolhido mostra **4 cards** (mobile) ou **6** (≥640px); expandido mostra todos. Degradê `.services-grid-fade` no estado recolhido. Toggle em JS no `index.html` (`aria-expanded`). **Todo o HTML dos cards permanece no DOM** (SEO).
+
+### Seção `#numeros` (Diferenciais — menu “Diferenciais”)
+- Fundo navy, faixa azul no topo, kicker `.stats-kicker`, título “O que sustenta nosso trabalho”.
+- Três `.stat-card` (ícone azul `.stat-card__icon`, borda glass, hover alinhado à seção Problema). Pilares qualitativos, **sem contadores** inventados.
+- CTA `.stats-cta` (pill) → `conteudos/`. Link inline `.stats-inline-link` para `#oferta` no primeiro card.
 - **Oferta `#oferta`:** 4 soluções (não tabela SaaS).
   1. Landing Page: R$ 400 a R$ 600. Domínio/hospedagem **não** inclusos.
   2. Site Institucional: R$ 900 a R$ 1.400. Domínio/hospedagem **não** inclusos.
@@ -75,16 +93,12 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - Layout da oferta: 1 coluna no celular, **2×2 no notebook (≥700px)**.
 - CTA final + iframe Zoho.
 
-### Seção `#numeros` (Diferenciais)
-- Título: “O que sustenta nosso trabalho”.
-- Três pilares **qualitativos** (sem contadores 100+ / 95%).
-- Link para `conteudos/`.
-
 ### SEO técnico (raiz)
-- `robots.txt`: `Allow: /` para `*` e bots nomeados (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, Perplexity*, Claude*); `Disallow: /api/`; `Sitemap:` URL absoluta.
-- `sitemap.xml`: home, bio, 3 cases, 10 serviços, hub + 8 artigos (não inclui login/CRM).
-- Home: canonical, OG, JSON-LD rico (`Organization`, `#founder`, `WebSite`, serviços, ofertas).
+- `robots.txt`: `Allow: /` para `*` e bots nomeados (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, Perplexity*, Claude*); `Disallow: /api/`; `Sitemap: https://www.identidadeweb.com/sitemap.xml`.
+- `sitemap.xml`: **24 URLs** (home, bio, 3 cases, 10 serviços, hub + 8 artigos). Não inclui login/CRM.
+- Home: canonical, OG, JSON-LD rico (`Organization`, `#founder`, `WebSite`, serviços, ofertas). Todos os `@id` usam `https://www.identidadeweb.com/#…`.
 - `llms.txt`: espelho institucional; **não** é garantia de indexação ou recomendação por IAs.
+- **Desempenho:** PNGs pesados do portfólio, hero e Bob têm variantes `.webp` com `<picture>` ou fallback no JS do Bob; PNGs originais mantidos no repo.
 
 ### Bio (`bio/index.html`)
 - Link na bio **navy + azul**, compacta, **sem rolagem** no celular.
@@ -118,17 +132,24 @@ Widget flutuante comercial. Classes só com prefixo `.bob-`. IIFE próprio, sepa
 | Copy | Curta, premium, **sem travessão**. |
 | Oferta | 4 soluções. Completa em destaque. Mobile 1 coluna, notebook 2×2. |
 | Bob | Assistente visual. Não envia dados ainda. |
+| Home `#servicos` | Grid recolhível “Ver mais serviços”; não remover cards do HTML. |
+| Home `#numeros` | Cards navy com ícone; sem métricas fictícias. |
 
 ---
 
 ## Problemas conhecidos / pendências
 
-- [ ] **Deploy:** publicar fases 1–9; validar `robots.txt`, `sitemap.xml`, `llms.txt`, `servicos/`, `conteudos/` em `https://www.identidadeweb.com/`.
-- [ ] **DNS/GitHub Pages:** `CNAME` = `www.identidadeweb.com`; apex redirecionando para `www`; Search Console na propriedade `www`.
+- [x] **Deploy** fases 1–9 em `https://www.identidadeweb.com/`.
+- [x] **DNS / host:** apex → `www`; `CNAME` = `www.identidadeweb.com`.
+- [x] **Search Console:** propriedade conectada; sitemap enviado.
+- [ ] **Home (repo):** após alterações em `#servicos` (ver mais) e `#numeros` (stat-cards), fazer deploy do `index.html` atualizado.
+- [ ] Monitorar indexação (GSC: Páginas / Desempenho) das URLs novas em `servicos/` e `conteudos/`.
+- [ ] Bing Webmaster Tools (opcional): mesmo sitemap.
 - [ ] Enviar nome/telefone do Bob para backend.
-- [ ] Otimizar PNGs pesados (Bob, cases, logo) sem mudar layout.
+- [ ] Reduzir peso de `assets/logo identidade web.png` (WebP ou export menor) sem mudar visual do header.
 - [ ] Iframe Zoho e pasta `prints/`.
 - [ ] Bio sem item “Conteúdos” no menu (opcional).
+- [ ] Política explícita para bots de **treino** de IA em `robots.txt` (só se decidir restringir; busca e bots de resposta permanecem liberados).
 
 ---
 
@@ -136,8 +157,10 @@ Widget flutuante comercial. Classes só com prefixo `.bob-`. IIFE próprio, sepa
 
 - **Nada de build.** Index e bio: CSS/JS no HTML. Cases, serviços e conteúdos: `projetos/case.css` e `projetos/case.js`.
 - **Bob:** só classes `.bob-`. Não cobrir o header no mobile.
-- **Não redesenhar o index** ao mexer em cases, serviços ou conteúdos.
+- **Não redesenhar o index** ao mexer em cases, serviços ou conteúdos. Exceções já consolidadas: `#servicos` (ver mais) e `#numeros` (stat-cards).
+- **`#servicos` / `#numeros`:** manter classes documentadas acima; preferir ajustes de copy/espacamento a mudança de layout sem pedido explícito.
 - **Oferta:** não alterar valores.
 - **Copy:** sem travessão. Sem métricas ou garantias de ranking/IA não comprovadas.
 - **Commit:** o usuário comita. Mensagens curtas em pt-BR.
 - **Diagnóstico local:** `python -m http.server <porta>` ou servidor estático equivalente.
+- **Validação local (domínio/sitemap):** `node scripts/phase9-validate.mjs` na raiz do repo.
