@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="author" content="Identidade Web, Alex Sander Campos Lopes" />
-  <link rel="canonical" href="https://identidadeweb.com/" />
-  <meta name="description" content="Criação de site profissional, link na bio personalizado e estrutura digital para pequenas empresas e negócios locais no Brasil. Presença digital no Google e Instagram, SEO, domínio e hospedagem. Comece por R$ 3,90, Identidade Web." />
+  <link rel="canonical" href="https://www.identidadeweb.com/" />
+  <meta name="description" content="A Identidade Web desenvolve sites profissionais, sistemas, automações e estratégias de SEO e visibilidade em IAs para empresas em todo o Brasil." />
   <meta name="theme-color" content="#0A2540" />
-  <meta property="og:title" content="Criação de Site Profissional e Estrutura Digital | Identidade Web" />
-  <meta property="og:description" content="Site profissional, link na bio e presença digital para empresas locais. Atraia clientes pelo Google e Instagram. Fale no WhatsApp." />
+  <meta property="og:title" content="Identidade Web | Sites, Sistemas, SEO e Automação" />
+  <meta property="og:description" content="Agência de presença digital com base em Manaus e atendimento nacional. Sites, sistemas, automações, SEO e visibilidade em IAs para pequenas empresas e negócios locais." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://identidadeweb.com/" />
-  <meta property="og:image" content="https://identidadeweb.com/assets/logo%20identidade%20web.png" />
+  <meta property="og:url" content="https://www.identidadeweb.com/" />
+  <meta property="og:image" content="https://www.identidadeweb.com/assets/logo%20identidade%20web.png" />
   <meta property="og:locale" content="pt_BR" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Identidade Web | Criação de Sites e Estrutura Digital" />
-  <meta name="twitter:description" content="Site profissional, link na bio e SEO para negócios locais no Brasil." />
-  <title>Identidade Web | Criação de Site Profissional, Negócios Locais</title>
+  <meta name="twitter:title" content="Identidade Web | Sites, Sistemas, SEO e Automação" />
+  <meta name="twitter:description" content="Sites profissionais, sistemas, automações, SEO e visibilidade em IAs. Atendimento em todo o Brasil." />
+  <title>Identidade Web | Sites, Sistemas, SEO e Automação</title>
   <link rel="icon" type="image/png" href="assets/logo%20identidade%20web.png" sizes="32x32" />
   <link rel="icon" type="image/png" href="assets/logo%20identidade%20web.png" sizes="64x64" />
   <link rel="icon" type="image/png" href="assets/logo%20identidade%20web.png" sizes="96x96" />
@@ -30,58 +30,337 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
-        "@id": "https://identidadeweb.com/#organization",
+        "@type": ["Organization", "ProfessionalService"],
+        "@id": "https://www.identidadeweb.com/#organization",
         "name": "Identidade Web",
-        "url": "https://identidadeweb.com/",
-        "logo": "https://identidadeweb.com/assets/logo%20identidade%20web.png",
+        "url": "https://www.identidadeweb.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://www.identidadeweb.com/assets/logo%20identidade%20web.png"
+        },
+        "image": "https://www.identidadeweb.com/assets/logo%20identidade%20web.png",
         "email": "contato@identidadeweb.com",
         "telephone": "+55-92-99253-4622",
-        "description": "Criação de sites profissionais, páginas de link na bio, SEO para Google e estrutura digital completa para pequenas empresas e negócios locais no Brasil.",
-        "foundingLocation": { "@type": "Place", "name": "Brasil" },
-        "areaServed": { "@type": "Country", "name": "Brasil" },
-        "founder": { "@id": "https://identidadeweb.com/#person-alex" },
+        "description": "A Identidade Web é uma agência de presença digital com base em Manaus, Amazonas, e atendimento em todo o Brasil. Desenvolve sites profissionais, landing pages, links na bio, sistemas personalizados, automações empresariais e estratégias de SEO e visibilidade em mecanismos de busca e inteligência artificial para pequenas empresas, empreendedores e negócios locais.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Manaus",
+          "addressRegion": "AM",
+          "addressCountry": "BR"
+        },
+        "areaServed": {
+          "@type": "Country",
+          "name": "Brasil"
+        },
+        "founder": { "@id": "https://www.identidadeweb.com/#founder" },
+        "sameAs": [
+          "https://www.instagram.com/identidade.web"
+        ],
         "contactPoint": {
           "@type": "ContactPoint",
           "telephone": "+55-92-99253-4622",
           "contactType": "sales",
           "email": "contato@identidadeweb.com",
-          "availableLanguage": "pt-BR",
+          "availableLanguage": ["pt-BR"],
           "areaServed": "BR"
-        }
-      },
-      {
-        "@type": "LocalBusiness",
-        "@id": "https://identidadeweb.com/#localbusiness",
-        "name": "Identidade Web",
-        "image": "https://identidadeweb.com/assets/logo%20identidade%20web.png",
-        "url": "https://identidadeweb.com/",
-        "telephone": "+55-92-99253-4622",
-        "email": "contato@identidadeweb.com",
-        "priceRange": "$$",
-        "address": {
-          "@type": "PostalAddress",
-          "addressCountry": "BR",
-          "addressRegion": "AM"
         },
-        "areaServed": { "@type": "Country", "name": "Brasil" },
-        "description": "Agência de criação de site profissional, link na bio personalizado e presença digital para empresas e negócios locais."
+        "hasOfferCatalog": { "@id": "https://www.identidadeweb.com/#offer-catalog" }
       },
       {
         "@type": "Person",
-        "@id": "https://identidadeweb.com/#person-alex",
+        "@id": "https://www.identidadeweb.com/#founder",
         "name": "Alex Sander Campos Lopes",
-        "jobTitle": "CEO e Fundador",
-        "worksFor": { "@id": "https://identidadeweb.com/#organization" },
-        "url": "https://identidadeweb.com/"
+        "jobTitle": "CEO",
+        "worksFor": { "@id": "https://www.identidadeweb.com/#organization" },
+        "url": "https://www.identidadeweb.com/"
       },
       {
         "@type": "WebSite",
-        "@id": "https://identidadeweb.com/#website",
-        "url": "https://identidadeweb.com/",
+        "@id": "https://www.identidadeweb.com/#website",
+        "url": "https://www.identidadeweb.com/",
         "name": "Identidade Web",
         "inLanguage": "pt-BR",
-        "publisher": { "@id": "https://identidadeweb.com/#organization" }
+        "publisher": { "@id": "https://www.identidadeweb.com/#organization" }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://www.identidadeweb.com/#webpage",
+        "url": "https://www.identidadeweb.com/",
+        "name": "Identidade Web | Sites, Sistemas, SEO e Automação",
+        "isPartOf": { "@id": "https://www.identidadeweb.com/#website" },
+        "about": { "@id": "https://www.identidadeweb.com/#organization" },
+        "mainEntity": { "@id": "https://www.identidadeweb.com/#organization" },
+        "inLanguage": "pt-BR"
+      },
+      {
+        "@type": "OfferCatalog",
+        "@id": "https://www.identidadeweb.com/#offer-catalog",
+        "name": "Soluções para cada etapa do seu negócio",
+        "url": "https://www.identidadeweb.com/#oferta",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "@id": "https://www.identidadeweb.com/#offer-landing-page",
+            "name": "Landing Page",
+            "description": "Página única profissional para campanhas e conversão. Domínio e hospedagem não inclusos.",
+            "url": "https://www.identidadeweb.com/#oferta",
+            "seller": { "@id": "https://www.identidadeweb.com/#organization" },
+            "itemOffered": { "@id": "https://www.identidadeweb.com/#service-landing-pages" },
+            "priceSpecification": {
+              "@type": "PriceSpecification",
+              "minPrice": 400,
+              "maxPrice": 600,
+              "priceCurrency": "BRL"
+            }
+          },
+          {
+            "@type": "Offer",
+            "@id": "https://www.identidadeweb.com/#offer-site-institucional",
+            "name": "Site Institucional",
+            "description": "Site institucional sob medida para apresentar marca, serviços e diferenciais. Domínio e hospedagem não inclusos.",
+            "url": "https://www.identidadeweb.com/#oferta",
+            "seller": { "@id": "https://www.identidadeweb.com/#organization" },
+            "itemOffered": { "@id": "https://www.identidadeweb.com/#service-sites-institucionais" },
+            "priceSpecification": {
+              "@type": "PriceSpecification",
+              "minPrice": 900,
+              "maxPrice": 1400,
+              "priceCurrency": "BRL"
+            }
+          },
+          {
+            "@type": "Offer",
+            "@id": "https://www.identidadeweb.com/#offer-estrutura-completa-mensal",
+            "name": "Estrutura Completa (plano mensal)",
+            "description": "Comece por R$ 3,90 no primeiro mês; depois R$ 89/mês. Inclui site, bio, SEO, domínio, hospedagem e e-mail. Domínio e hospedagem inclusos.",
+            "url": "https://www.identidadeweb.com/#oferta",
+            "seller": { "@id": "https://www.identidadeweb.com/#organization" },
+            "itemOffered": { "@id": "https://www.identidadeweb.com/#service-dominio-hospedagem" },
+            "priceSpecification": [
+              {
+                "@type": "UnitPriceSpecification",
+                "name": "Primeiro mês",
+                "price": 3.9,
+                "priceCurrency": "BRL",
+                "billingDuration": "P1M",
+                "referenceQuantity": {
+                  "@type": "QuantitativeValue",
+                  "value": 1,
+                  "unitCode": "MON"
+                }
+              },
+              {
+                "@type": "UnitPriceSpecification",
+                "name": "Mensalidade",
+                "price": 89,
+                "priceCurrency": "BRL",
+                "billingDuration": "P1M",
+                "referenceQuantity": {
+                  "@type": "QuantitativeValue",
+                  "value": 1,
+                  "unitCode": "MON"
+                }
+              }
+            ]
+          },
+          {
+            "@type": "Offer",
+            "@id": "https://www.identidadeweb.com/#offer-estrutura-completa-anual",
+            "name": "Estrutura Completa (plano anual)",
+            "description": "R$ 890,00 por ano. Inclui site, bio, SEO, domínio, hospedagem e e-mail. Economia de R$ 178,00 em relação a R$ 1.068,00 (12 × R$ 89/mês).",
+            "url": "https://www.identidadeweb.com/#oferta",
+            "seller": { "@id": "https://www.identidadeweb.com/#organization" },
+            "itemOffered": { "@id": "https://www.identidadeweb.com/#service-dominio-hospedagem" },
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": 890,
+              "priceCurrency": "BRL",
+              "billingDuration": "P1Y",
+              "referenceQuantity": {
+                "@type": "QuantitativeValue",
+                "value": 1,
+                "unitCode": "ANN"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "@id": "https://www.identidadeweb.com/#offer-projetos-sob-medida",
+            "name": "Projetos Sob Medida",
+            "description": "Sistemas, lojas, plataformas e soluções sob medida. Orçamento a combinar.",
+            "url": "https://www.identidadeweb.com/#oferta",
+            "seller": { "@id": "https://www.identidadeweb.com/#organization" },
+            "itemOffered": { "@id": "https://www.identidadeweb.com/#service-sistemas-personalizados" }
+          }
+        ]
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-sites-profissionais",
+        "name": "Desenvolvimento de sites profissionais",
+        "serviceType": "Desenvolvimento de sites profissionais",
+        "description": "Sites modernos, rápidos e pensados para gerar contato e confiança.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/sites-profissionais.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-landing-pages",
+        "name": "Criação de landing pages",
+        "serviceType": "Landing page",
+        "description": "Páginas objetivas para campanhas, serviços específicos e conversão.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/landing-pages.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-sites-institucionais",
+        "name": "Desenvolvimento de sites institucionais",
+        "serviceType": "Site institucional",
+        "description": "Presença digital profissional para apresentar marca, serviços e diferenciais.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/sites-institucionais.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-link-bio",
+        "name": "Link na bio profissional",
+        "serviceType": "Link na bio",
+        "description": "Página de bio profissional para o Instagram, com foco em conversão.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/link-na-bio.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-seo-google",
+        "name": "SEO para Google",
+        "serviceType": "SEO",
+        "description": "Otimização para buscas e mais relevância orgânica com o tempo.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/seo-google.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-seo-local",
+        "name": "SEO local",
+        "serviceType": "SEO local",
+        "description": "Otimização para buscas locais e presença em pesquisas regionais.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/seo-local-google-maps.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-visibilidade-ia",
+        "name": "Otimização de visibilidade em inteligências artificiais",
+        "serviceType": "Visibilidade em assistentes de IA",
+        "description": "Estratégias de estrutura e conteúdo para melhorar a forma como assistentes de IA e mecanismos de busca apresentam o negócio.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/visibilidade-em-ias.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-sistemas-personalizados",
+        "name": "Desenvolvimento de sistemas personalizados",
+        "serviceType": "Sistema web sob medida",
+        "description": "Sistemas de gestão e painéis desenvolvidos conforme a operação do negócio.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/sistemas-personalizados.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-automacao-empresarial",
+        "name": "Automação empresarial",
+        "serviceType": "Automação de processos",
+        "description": "Automações para reduzir tarefas manuais e integrar rotinas digitais do negócio.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/automacao-empresarial.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-lojas-virtuais",
+        "name": "Desenvolvimento de lojas virtuais",
+        "serviceType": "Loja virtual e catálogo online",
+        "description": "Catálogos e lojas virtuais para apresentar produtos e facilitar o contato comercial.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/servicos/lojas-virtuais.html",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-dominio-hospedagem",
+        "name": "Domínio e hospedagem",
+        "serviceType": "Domínio e hospedagem",
+        "description": "Endereço na web com a cara do negócio e hospedagem com site no ar, seguro e com boa performance.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/#servicos",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://www.identidadeweb.com/#service-email-profissional",
+        "name": "E-mail profissional",
+        "serviceType": "E-mail corporativo",
+        "description": "Contas de e-mail profissional alinhadas à marca do negócio.",
+        "provider": { "@id": "https://www.identidadeweb.com/#organization" },
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "url": "https://www.identidadeweb.com/#servicos",
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Pequenas empresas e negócios locais"
+        }
       }
     ]
   }
@@ -93,6 +372,10 @@
       --gray-bg: #F5F7FA;
       --accent: #3B82F6;
       --accent-hover: #2563EB;
+      --google-blue: #4285F4;
+      --google-red: #EA4335;
+      --google-yellow: #FBBC05;
+      --google-green: #34A853;
       --text-muted: #64748B;
       --shadow: 0 4px 24px rgba(10, 37, 64, 0.08);
       --shadow-lg: 0 24px 48px rgba(10, 37, 64, 0.12);
@@ -134,6 +417,12 @@
     .reveal.visible {
       opacity: 1;
       transform: translateY(0);
+    }
+    @media (scripting: none) {
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
     }
     .reveal-delay-1 { transition-delay: 0.1s; }
     .reveal-delay-2 { transition-delay: 0.2s; }
@@ -477,15 +766,32 @@
     /* Hero */
     .hero {
       position: relative;
-      overflow: hidden;
-      padding: 8.5rem 0 5rem;
+      overflow-x: clip;
+      overflow-y: visible;
+      padding: 8.5rem 0 0;
       background:
         radial-gradient(1100px 520px at 88% -10%, rgba(59, 130, 246, 0.28), transparent 60%),
         radial-gradient(800px 480px at -10% 110%, rgba(59, 130, 246, 0.16), transparent 60%),
-        linear-gradient(180deg, #0B1F38 0%, #0A2540 60%, #0D2B4E 100%);
+        linear-gradient(180deg, #0B1F38 0%, #0A2540 52%, var(--navy) 100%);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5.5rem;
+      background: linear-gradient(180deg, transparent 0%, rgba(10, 37, 64, 0.55) 45%, var(--navy) 100%);
+      pointer-events: none;
+      z-index: 1;
     }
     @media (min-width: 900px) {
-      .hero { padding: 9rem 0 6rem; }
+      .hero { padding-top: 9rem; }
+      .hero::after { height: 4rem; }
+    }
+    .hero .container {
+      position: relative;
+      z-index: 2;
     }
     .hero-grid {
       display: grid;
@@ -496,38 +802,11 @@
       .hero-grid {
         grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
         gap: 4rem;
+        align-items: end;
         margin-top: -4rem;
-        margin-bottom: -5rem;
+        margin-bottom: 0;
       }
-    }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.4rem 0.95rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: #93C5FD;
-      background: rgba(59, 130, 246, 0.14);
-      border: 1px solid rgba(96, 165, 250, 0.3);
-      border-radius: 999px;
-      margin-bottom: 1.4rem;
-      white-space: nowrap;
-    }
-    @media (max-width: 420px) {
-      .hero-badge {
-        white-space: normal;
-        line-height: 1.4;
-      }
-    }
-    .hero-badge::before {
-      content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+      .hero-copy { padding-bottom: 4.75rem; }
     }
     .hero h1 {
       font-family: 'Sora', sans-serif;
@@ -539,13 +818,15 @@
       color: var(--white);
       max-width: 13ch;
     }
-    .hero h1 em {
+    .google-word {
       font-style: normal;
-      background: linear-gradient(120deg, #60A5FA 0%, #93C5FD 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-weight: inherit;
+      white-space: nowrap;
     }
+    .gl-blue { color: var(--google-blue); }
+    .gl-red { color: var(--google-red); }
+    .gl-yellow { color: var(--google-yellow); }
+    .gl-green { color: var(--google-green); }
     .hero-sub {
       font-size: 1.05rem;
       line-height: 1.7;
@@ -567,9 +848,13 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.9rem 1.75rem;
+      gap: 0.75rem 1.35rem;
       padding-top: 1.5rem;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
+      max-width: 32rem;
+    }
+    @media (min-width: 900px) {
+      .hero-trust { gap: 0.8rem 1.5rem; }
     }
     .trust-item {
       display: flex;
@@ -594,17 +879,81 @@
     }
     .hero-media {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       width: 100%;
       max-width: 560px;
       border-radius: 24px;
       overflow: hidden;
-      
+      box-shadow: 0 24px 56px -28px rgba(10, 37, 64, 0.75);
+    }
+    @media (min-width: 900px) {
+      .hero-visual {
+        align-self: end;
+        width: 100%;
+        transform: translateY(1px);
+      }
+      .hero-media {
+        max-width: 580px;
+        margin-inline: auto;
+        border-radius: 22px 22px 0 0;
+        box-shadow: 0 28px 48px -32px rgba(10, 37, 64, 0.85);
+      }
     }
     .hero-media img {
       width: 100%;
       height: auto;
       display: block;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 52%,
+        rgba(0, 0, 0, 0.98) 66%,
+        rgba(0, 0, 0, 0.88) 76%,
+        rgba(0, 0, 0, 0.55) 88%,
+        rgba(0, 0, 0, 0.15) 96%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 52%,
+        rgba(0, 0, 0, 0.98) 66%,
+        rgba(0, 0, 0, 0.88) 76%,
+        rgba(0, 0, 0, 0.55) 88%,
+        rgba(0, 0, 0, 0.15) 96%,
+        transparent 100%
+      );
+    }
+    /* Luz suave na base do PNG */
+    .hero-media::after {
+      content: '';
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -2px;
+      height: min(48%, 10.5rem);
+      background:
+        radial-gradient(70% 90% at 50% 100%, rgba(59, 130, 246, 0.22) 0%, transparent 62%),
+        linear-gradient(
+          180deg,
+          transparent 0%,
+          rgba(10, 37, 64, 0.12) 28%,
+          rgba(10, 37, 64, 0.65) 58%,
+          var(--navy) 92%
+        );
+      pointer-events: none;
+      z-index: 3;
+    }
+    @media (max-width: 899px) {
+      .hero-media {
+        margin-bottom: 2.5rem;
+      }
+      .hero-media::after {
+        border-radius: 0 0 24px 24px;
+        left: 0;
+        right: 0;
+        height: min(42%, 8.5rem);
+      }
     }
     /* Soft blue glow behind the media */
     .hero-media::before {
@@ -615,6 +964,11 @@
       background: radial-gradient(60% 55% at 50% 30%, rgba(59, 130, 246, 0.3), transparent 70%);
       z-index: -1;
       pointer-events: none;
+    }
+    @media (min-width: 900px) {
+      .hero-media::before {
+        border-radius: 24px 24px 0 0;
+      }
     }
     /* Ambient blurred blob behind the card */
     .hero-visual::before {
@@ -632,7 +986,7 @@
     /* Floating chip */
     .hero-chip {
       position: absolute;
-      z-index: 2;
+      z-index: 4;
       top: 6%;
       right: -4%;
       display: flex;
@@ -658,7 +1012,7 @@
     /* Floating tech element */
     .hero-float {
       position: absolute;
-      z-index: 2;
+      z-index: 4;
       left: -5%;
       bottom: 12%;
       display: flex;
@@ -696,7 +1050,7 @@
       .hero h1 { max-width: 100%; }
     }
     @media (max-width: 640px) {
-      .hero { padding: 7rem 0 3.5rem; }
+      .hero { padding: 7rem 0 0; }
       .hero h1 { font-size: clamp(1.85rem, 8vw, 2.4rem); }
       .hero-ctas { flex-direction: column; align-items: stretch; }
       .hero-ctas .btn { width: 100%; max-width: 100%; }
@@ -813,6 +1167,11 @@
     .problem {
       background: var(--navy);
       color: var(--white);
+      position: relative;
+      z-index: 1;
+    }
+    @media (min-width: 900px) {
+      .problem.section { padding-top: 3.25rem; }
     }
     .problem .section-title { color: var(--white); }
     .problem .section-lead { color: rgba(255,255,255,0.75); }
@@ -953,7 +1312,16 @@
       font-size: 1.0625rem;
       margin-bottom: 0.5rem;
     }
-    .service-card p { font-size: 0.9375rem; color: var(--text-muted); }
+    .service-card h3 a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .service-card h3 a:hover {
+      color: var(--accent);
+    }
+    .service-card p { font-size: 0.9375rem; color: var(--text-muted); line-height: 1.55; }
+    .section-lead a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .section-lead a:hover { color: var(--accent-hover); }
 
     /* Testimonials */
     .testimonials {
@@ -1088,17 +1456,42 @@
     @media (min-width: 640px) {
       .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
     }
-    .stat-item .num {
-      font-family: 'Sora', sans-serif;
-      font-size: clamp(2.25rem, 6vw, 3.25rem);
-      font-weight: 700;
-      color: var(--accent);
-      line-height: 1;
-      margin-bottom: 0.5rem;
+    .stats-title,
+    .stats-lead {
+      color: var(--white);
+      text-align: center;
     }
-    .stat-item .label {
+    .stats-lead {
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 40rem;
+      margin-inline: auto;
+      margin-bottom: 2rem;
+    }
+    .stat-heading {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.65rem;
+    }
+    .stat-desc {
       font-size: 0.9375rem;
-      color: rgba(255,255,255,0.75);
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.55;
+      text-align: left;
+    }
+    .stats-foot {
+      text-align: center;
+      margin-top: 2rem;
+      margin-bottom: 0;
+    }
+    .stats-foot a {
+      color: #93c5fd;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .stats-foot a:hover {
+      color: var(--white);
     }
 
     /* Offer */
@@ -1907,9 +2300,11 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+
   <header class="header" id="header">
     <div class="container header-inner">
-      <a href="https://identidadeweb.com/" class="logo-link" aria-label="Identidade Web, Início">
+      <a href="https://www.identidadeweb.com/" class="logo-link" aria-label="Identidade Web, Início">
         <img class="logo-mark" src="assets/logo%20identidade%20web.png" alt="Identidade Web, criação de sites e estrutura digital para negócios locais" width="44" height="44" decoding="async" />
         <span class="logo-text">Identidade <span>Web</span></span>
       </a>
@@ -1924,9 +2319,10 @@
         <a href="#solucao">Solução</a>
         <a href="#projetos">Projetos</a>
         <a href="#servicos">Serviços</a>
-        <a href="#depoimentos">Resultados</a>
+        <a href="conteudos/">Conteúdos</a>
+        <a href="#numeros">Diferenciais</a>
         <a href="#contato">Contato</a>
-        <a class="nav-cta wa-link" href="#" data-wa><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.881 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a>
+        <a class="nav-cta wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web" data-wa><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.881 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a>
       </nav>
 
       <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav">
@@ -1942,24 +2338,31 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-badge reveal">Sites profissionais · Presença digital</p>
-          <h1 class="reveal reveal-delay-1">Seu negócio <em>no Google</em> e no Instagram, com autoridade.</h1>
-          <p class="hero-sub reveal reveal-delay-2">Site, link na bio, SEO e domínio em um só lugar, pronto para atrair clientes.</p>
+          <h1 class="reveal">Seu negócio no <span class="google-word" lang="en"><span class="gl gl-blue">G</span><span class="gl gl-red">o</span><span class="gl gl-yellow">o</span><span class="gl gl-blue">g</span><span class="gl gl-green">l</span><span class="gl gl-red">e</span></span> e no Instagram, com autoridade.</h1>
+          <p class="hero-sub reveal reveal-delay-2">Estruturas digitais completas para fortalecer sua presença online, atrair clientes e automatizar processos: sites, bio, sistemas, SEO e visibilidade em IAs.</p>
           <div class="hero-ctas reveal reveal-delay-3">
-            <a class="btn btn-primary btn-lg wa-link" href="#" data-wa>Quero minha estrutura digital</a>
+            <a class="btn btn-primary btn-lg wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web" data-wa>Quero minha estrutura digital</a>
           </div>
           <div class="hero-trust reveal reveal-delay-3">
             <span class="trust-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              Presença digital completa
+              Bio e site profissional
+            </span>
+            <span class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/></svg>
+              Sistemas sob medida
+            </span>
+            <span class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              Automações
             </span>
             <span class="trust-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
               SEO para Google
             </span>
             <span class="trust-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Atendimento personalizado
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.3 4 4 1.3-4 1.3L12 14l-1.3-4.4-4-1.3 4-1.3L12 3z"/><path d="m18 17 0.8 2.4 2.4 0.8-2.4 0.8L18 23l-0.8-2.4-2.4-0.8 2.4-0.8L18 17z"/></svg>
+              Visibilidade em IAs
             </span>
           </div>
         </div>
@@ -1967,14 +2370,17 @@
         <div class="hero-visual reveal reveal-delay-2">
           <div class="hero-chip" aria-hidden="true">
             <span class="chip-dot"></span>
-            Online e no Google
+            Online
           </div>
           <div class="hero-float" aria-hidden="true">
            
             Sites que convertem
           </div>
           <div class="hero-media">
-            <img src="./assets/identidadeweb modelo.png" alt="Ilustração animada de presença digital da Identidade Web: site profissional, link na bio e SEO para negócios locais" decoding="async" />
+            <picture>
+              <source type="image/webp" srcset="./assets/identidadeweb%20modelo.webp" />
+              <img src="./assets/identidadeweb modelo.png" alt="Ilustração animada de presença digital da Identidade Web: site profissional, link na bio e SEO para negócios locais" decoding="async" />
+            </picture>
           </div>
         </div>
       </div>
@@ -2012,7 +2418,7 @@
         <div class="logos-track" id="logos-track">
           <div class="logo-item"><img src="assets/anadem.png" alt="Anadem" loading="lazy" decoding="async" /></div>
           <div class="logo-item"><img src="assets/elite%20corte.png" alt="Elite Corte" loading="lazy" decoding="async" /></div>
-          <div class="logo-item"><img src="assets/Logo%20celus%20(1).png" alt="Celus" loading="lazy" decoding="async" /></div>
+          <div class="logo-item"><picture><source type="image/webp" srcset="assets/Logo%20celus%20(1).webp" /><img src="assets/Logo%20celus%20(1).png" alt="Celus" loading="lazy" decoding="async" /></picture></div>
           <div class="logo-item"><img src="assets/logo_seguremed.png" alt="Seguremed" loading="lazy" decoding="async" /></div>
           <div class="logo-item"><img src="assets/odonto%20prime.png" alt="Odonto Prime" loading="lazy" decoding="async" /></div>
         </div>
@@ -2026,9 +2432,9 @@
     <section class="section" id="solucao" aria-labelledby="solucao-titulo">
       <div class="container">
         <h2 id="solucao-titulo" class="section-title reveal">Tudo o que seu negócio precisa, em um só lugar.</h2>
-        <p class="section-lead reveal">Você cuida do atendimento, nós cuidamos da presença digital.</p>
+        <p class="section-lead reveal">Agência de presença digital com base em Manaus, Amazonas, e atendimento em todo o Brasil.</p>
         <div class="solution-box reveal">
-          <p><strong>Um parceiro, um fluxo, um resultado:</strong> seu negócio no mapa digital com padrão de agência premium, focado em conversão.</p>
+          <p><strong>Um parceiro, um fluxo, um resultado:</strong> estruturas digitais completas para pequenas empresas, empreendedores e negócios locais fortalecerem presença online, atrair clientes e evoluir com sistemas e automações, com foco em conversão.</p>
 
         <h3 class="section-title reveal" style="margin-top: 3.5rem; font-size: 1.5rem;">O que você ganha</h3>
         <p class="section-lead reveal" style="margin-bottom: 0;">Benefícios diretos para o seu negócio.</p>
@@ -2077,7 +2483,10 @@
                 <div class="portfolio-chrome" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="portfolio-placeholder portfolio-placeholder--photo">
                   <!-- Adicionar o arquivo: assets/carrossel shekinah.png -->
-                  <img src="assets/telas%20shekinah.png" alt="Sistema de gestão de pedidos desenvolvido para o Sítio Shekinah" width="960" height="640" loading="lazy" decoding="async" onerror="this.hidden=true" />
+                  <picture>
+                    <source type="image/webp" srcset="assets/telas%20shekinah.webp" />
+                    <img src="assets/telas%20shekinah.png" alt="Sistema de gestão de pedidos desenvolvido para o Sítio Shekinah" width="960" height="640" loading="lazy" decoding="async" onerror="this.hidden=true" />
+                  </picture>
                   <span class="portfolio-placeholder-mark" aria-hidden="true">Shekinah</span>
                   <span class="portfolio-placeholder-label" aria-hidden="true">Sistema de gestão</span>
                 </div>
@@ -2099,7 +2508,10 @@
               <div class="portfolio-frame">
                 <div class="portfolio-chrome" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="portfolio-placeholder portfolio-placeholder--photo">
-                  <img src="assets/carrossel%20celus.png" alt="Site institucional desenvolvido para o Escola Celus" width="960" height="640" loading="lazy" decoding="async" onerror="this.hidden=true" />
+                  <picture>
+                    <source type="image/webp" srcset="assets/carrossel%20celus.webp" />
+                    <img src="assets/carrossel%20celus.png" alt="Site institucional desenvolvido para o Escola Celus" width="960" height="640" loading="lazy" decoding="async" onerror="this.hidden=true" />
+                  </picture>
                   <span class="portfolio-placeholder-mark" aria-hidden="true">Celus</span>
                   <span class="portfolio-placeholder-label" aria-hidden="true">Site institucional</span>
                 </div>
@@ -2122,7 +2534,10 @@
                 <div class="portfolio-chrome" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="portfolio-placeholder portfolio-placeholder--photo">
                   <!-- Adicionar o arquivo: assets/loja lm.png -->
-                  <img src="assets/telas loja lm.png" alt="Catálogo online de bolsas personalizadas desenvolvido para a Loja LM" width="960" height="640" loading="lazy" decoding="async" onerror="this.hidden=true" />
+                  <picture>
+                    <source type="image/webp" srcset="assets/telas%20loja%20lm.webp" />
+                    <img src="assets/telas loja lm.png" alt="Catálogo online de bolsas personalizadas desenvolvido para a Loja LM" width="960" height="640" loading="lazy" decoding="async" onerror="this.hidden=true" />
+                  </picture>
                   <span class="portfolio-placeholder-mark" aria-hidden="true">Loja LM</span>
                   <span class="portfolio-placeholder-label" aria-hidden="true">Catálogo online</span>
                 </div>
@@ -2146,117 +2561,101 @@
     <section class="section" id="servicos" aria-labelledby="servicos-titulo" style="background: var(--gray-bg);">
       <div class="container">
         <h2 id="servicos-titulo" class="section-title reveal">Estrutura digital completa para o seu negócio</h2>
-        <p class="section-lead reveal">Tudo que você precisa para aparecer, ser encontrado e converter.</p>
+        <p class="section-lead reveal">Serviços para aparecer, ser encontrado, converter e automatizar o que for possível no seu processo digital.</p>
         <div class="services-grid">
           <article class="service-card reveal">
             <div class="icon-wrap" aria-hidden="true">
               <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
             </div>
-            <h3>Site profissional</h3>
-            <p>Moderno, rápido e pensado para gerar contato e confiança.</p>
+            <h3><a href="servicos/sites-profissionais.html">Sites profissionais</a></h3>
+            <p>Sites modernos e responsivos para transmitir confiança na primeira visita. Indicado para negócios que precisam sair do improviso digital e receber contatos com mais segurança.</p>
           </article>
           <article class="service-card reveal reveal-delay-1">
             <div class="icon-wrap" aria-hidden="true">
-              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </div>
-            <h3>Link na bio</h3>
-            <p>Página de bio profissional para o Instagram, com alta conversão.</p>
+            <h3><a href="servicos/landing-pages.html">Landing pages</a></h3>
+            <p>Páginas únicas focadas em campanhas e conversão. Ideal para divulgar uma oferta ou serviço e transformar visitas em mensagens ou pedidos de contato.</p>
           </article>
           <article class="service-card reveal reveal-delay-2">
             <div class="icon-wrap" aria-hidden="true">
-              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
             </div>
-            <h3>SEO para Google</h3>
-            <p>Otimização para buscas locais e mais relevância com o tempo.</p>
+            <h3><a href="servicos/sites-institucionais.html">Sites institucionais</a></h3>
+            <p>Presença sob medida para apresentar marca, serviços e diferenciais. Resolve a falta de um endereço sério na web para empresas, escolas e instituições.</p>
           </article>
           <article class="service-card reveal">
             <div class="icon-wrap" aria-hidden="true">
-              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
             </div>
-            <h3>Domínio</h3>
-            <p>Seu endereço na web com a cara do negócio.</p>
+            <h3><a href="servicos/link-na-bio.html">Link na bio</a></h3>
+            <p>Página compacta para organizar links e chamadas de ação no Instagram. Indicado para empreendedores que concentram tráfego nas redes e precisam de um hub de conversão.</p>
           </article>
           <article class="service-card reveal reveal-delay-1">
             <div class="icon-wrap" aria-hidden="true">
-              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
-            <h3>Hospedagem</h3>
-            <p>Site no ar, seguro e com boa performance.</p>
+            <h3><a href="servicos/seo-google.html">SEO para Google</a></h3>
+            <p>Estrutura e conteúdo para ganhar relevância nas buscas orgânicas. Ajuda negócios que querem ser encontrados quando o cliente pesquisa o que eles oferecem.</p>
           </article>
           <article class="service-card reveal reveal-delay-2">
             <div class="icon-wrap" aria-hidden="true">
-              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             </div>
-            <h3>E-mail profissional</h3>
-            <p>Credibilidade em cada mensagem enviada.</p>
+            <h3><a href="servicos/seo-local-google-maps.html">SEO local</a></h3>
+            <p>Otimização para pesquisas com intenção local e regional. Ideal para comércios, clínicas e prestadores que dependem de clientes na cidade ou no bairro.</p>
+          </article>
+          <article class="service-card reveal">
+            <div class="icon-wrap" aria-hidden="true">
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m12 3 1.3 4 4 1.3-4 1.3L12 14l-1.3-4.4-4-1.3 4-1.3L12 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="m18 17 0.8 2.4 2.4 0.8-2.4 0.8L18 23l-0.8-2.4-2.4-0.8 2.4-0.8L18 17z"/></svg>
+            </div>
+            <h3><a href="servicos/visibilidade-em-ias.html">Visibilidade em IAs</a></h3>
+            <p>Informação institucional organizada para mecanismos de busca e assistentes de IA. Facilita o entendimento do que seu negócio faz, sem promessa de destaque garantido em ferramentas de IA.</p>
+          </article>
+          <article class="service-card reveal reveal-delay-1">
+            <div class="icon-wrap" aria-hidden="true">
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7c-2 0-3 1-3 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 9h6M9 13h4"/></svg>
+            </div>
+            <h3><a href="servicos/sistemas-personalizados.html">Sistemas personalizados</a></h3>
+            <p>Sistemas web e painéis feitos para a rotina do negócio. Indicado para quem precisa digitalizar pedidos, operações ou controles internos além de um site.</p>
+          </article>
+          <article class="service-card reveal reveal-delay-2">
+            <div class="icon-wrap" aria-hidden="true">
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            </div>
+            <h3><a href="servicos/automacao-empresarial.html">Automação empresarial</a></h3>
+            <p>Fluxos e integrações para reduzir tarefas manuais no dia a dia digital. Benefício: mais tempo para atendimento e menos retrabalho em processos repetitivos.</p>
+          </article>
+          <article class="service-card reveal">
+            <div class="icon-wrap" aria-hidden="true">
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9m-6-9v9"/></svg>
+            </div>
+            <h3><a href="servicos/lojas-virtuais.html">Lojas virtuais</a></h3>
+            <p>Catálogos e lojas virtuais para apresentar produtos com a cara da marca. Indicado para lojas que precisam de vitrine digital clara e caminho rápido para o contato ou WhatsApp.</p>
           </article>
         </div>
+        <p class="section-lead reveal" style="margin-top: 2rem; margin-bottom: 0;">Domínio, hospedagem e e-mail profissional estão incluídos no plano Estrutura Completa. Consulte as condições em <a href="#oferta">Soluções e valores</a>.</p>
       </div>
     </section>
-
-    <section class="section testimonials" id="depoimentos" aria-labelledby="depoimentos-titulo">
+    <section class="section stats" id="numeros" aria-labelledby="numeros-titulo">
       <div class="container">
-        <h2 id="depoimentos-titulo" class="section-title reveal">Resultados de quem já estruturou com a gente</h2>
-        <p class="section-lead reveal">Depoimentos de clientes que transformaram a presença digital do negócio.</p>
-        <div class="testimonial-grid">
-          <article class="testimonial-card reveal">
-            <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <div class="testimonial-header">
-              <img class="testimonial-avatar" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=112&h=112&fit=crop&crop=face" alt="Foto de Ricardo Almeida, cliente Identidade Web" width="56" height="56" loading="lazy" decoding="async" />
-              <div>
-                <div class="testimonial-name">Ricardo Almeida</div>
-                <div class="testimonial-role">Clínica odontológica · Curitiba</div>
-              </div>
-            </div>
-            <p class="testimonial-quote">“Em três meses passamos a receber agendamentos pelo site quase todos os dias. Antes era só indicação boca a boca.”</p>
-            <span class="testimonial-result">+40% em novos pacientes via Google</span>
-          </article>
-          <article class="testimonial-card reveal reveal-delay-1">
-            <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <div class="testimonial-header">
-              <img class="testimonial-avatar" src="assets/mariana-costa.jpg" alt="Foto de Mariana Costa" width="56" height="56" loading="lazy" decoding="async" />
-              <div>
-                <div class="testimonial-name">Mariana Costa</div>
-                <div class="testimonial-role">Estética automotiva · Belo Horizonte</div>
-              </div>
-            </div>
-            <p class="testimonial-quote">“A bio organizada fez o Instagram virar canal sério. Cliente chega sabendo o que quer e fecha mais rápido.”</p>
-            <span class="testimonial-result">Menos perguntas repetidas, mais orçamentos fechados</span>
-          </article>
-          <article class="testimonial-card reveal reveal-delay-2">
-            <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <div class="testimonial-header">
-              <img class="testimonial-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=112&h=112&fit=crop&crop=face" alt="Foto de Fernando Duarte, cliente Identidade Web" width="56" height="56" loading="lazy" decoding="async" />
-              <div>
-                <div class="testimonial-name">Fernando Duarte</div>
-                <div class="testimonial-role">Empresa de reformas · Porto Alegre</div>
-              </div>
-            </div>
-            <p class="testimonial-quote">“Aparecer no Google mudou o jogo. Hoje metade dos leads vem de busca, antes era zero.”</p>
-            <span class="testimonial-result">Leads qualificados pela busca local</span>
-          </article>
-        </div>
-      </div>
-    </section>
-
-  
-
-    <section class="section stats" id="numeros" aria-label="Números da Identidade Web">
-      <div class="container">
+        <h2 id="numeros-titulo" class="section-title reveal stats-title">O que sustenta nosso trabalho</h2>
+        <p class="section-lead reveal stats-lead">Diferenciais qualitativos da Identidade Web, sem métricas inventadas: o que você contrata e como entregamos valor.</p>
         <div class="stats-grid">
-          <div class="stat-item reveal">
-            <div class="num" data-target="100" data-suffix="+">0+</div>
-            <div class="label">Clientes atendidos</div>
-          </div>
-          <div class="stat-item reveal reveal-delay-1">
-            <div class="num" data-target="300" data-suffix="+">0+</div>
-            <div class="label">Sites criados</div>
-          </div>
-          <div class="stat-item reveal reveal-delay-2">
-            <div class="num" data-target="95" data-suffix="%">0%</div>
-            <div class="label">Satisfação</div>
-          </div>
+          <article class="stat-item reveal">
+            <h3 class="stat-heading">Presença digital integrada</h3>
+            <p class="stat-desc">Possibilidade de reunir site, link na bio, SEO, domínio, hospedagem e e-mail em um único fluxo com a Estrutura Completa, conforme descrito na oferta do site.</p>
+          </article>
+          <article class="stat-item reveal reveal-delay-1">
+            <h3 class="stat-heading">Base em Manaus, Brasil inteiro</h3>
+            <p class="stat-desc">Agência de presença digital com base em Manaus, Amazonas, e atendimento a empresas em todo o país, com comunicação remota e entregas documentadas no portfólio público.</p>
+          </article>
+          <article class="stat-item reveal reveal-delay-2">
+            <h3 class="stat-heading">Projetos e conteúdos verificáveis</h3>
+            <p class="stat-desc">Cases publicados (Shekinah, Celus, Loja LM), páginas de serviços e esta central de conteúdos para você avaliar o padrão antes de falar conosco.</p>
+          </article>
         </div>
+        <p class="stats-foot reveal"><a href="conteudos/">Explorar a central de conteúdos</a></p>
       </div>
     </section>
 
@@ -2278,7 +2677,7 @@
               <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> SEO básico</li>
             </ul>
             <p class="pricing-note">Domínio e hospedagem não inclusos.</p>
-            <a class="btn btn-outline pricing-cta wa-link" href="#" data-wa data-wa-message="Olá! Tenho interesse em uma Landing Page.">Quero uma Landing Page</a>
+            <a class="btn btn-outline pricing-cta wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1!%20Tenho%20interesse%20em%20uma%20Landing%20Page." data-wa data-wa-message="Olá! Tenho interesse em uma Landing Page.">Quero uma Landing Page</a>
           </article>
 
           <article class="pricing-card reveal reveal-delay-1">
@@ -2293,7 +2692,7 @@
               <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Integração com WhatsApp</li>
             </ul>
             <p class="pricing-note">Domínio e hospedagem não inclusos.</p>
-            <a class="btn btn-outline pricing-cta wa-link" href="#" data-wa data-wa-message="Olá! Tenho interesse em criar um site institucional.">Quero meu site</a>
+            <a class="btn btn-outline pricing-cta wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1!%20Tenho%20interesse%20em%20criar%20um%20site%20institucional." data-wa data-wa-message="Olá! Tenho interesse em criar um site institucional.">Quero meu site</a>
           </article>
 
           <article class="pricing-card pricing-card--featured reveal reveal-delay-2">
@@ -2308,7 +2707,7 @@
               <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Foco em conversão e negócios locais</li>
             </ul>
             <p class="pricing-note">Domínio e hospedagem inclusos.</p>
-            <a class="btn btn-primary pricing-cta wa-link" href="#" data-wa data-wa-message="Olá! Tenho interesse na estrutura completa da Identidade Web.">Quero a estrutura completa</a>
+            <a class="btn btn-primary pricing-cta wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1!%20Tenho%20interesse%20na%20estrutura%20completa%20da%20Identidade%20Web." data-wa data-wa-message="Olá! Tenho interesse na estrutura completa da Identidade Web.">Quero a estrutura completa</a>
             <div class="pricing-annual">
               <h4>Pague por ano e economize</h4>
               <p class="pricing-annual-price"><small>R$</small> 890,00</p>
@@ -2319,7 +2718,7 @@
                 <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Suporte e evolução contínua da sua presença</li>
                 <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Foco em conversão e negócios locais</li>
               </ul>
-              <a class="btn btn-outline pricing-cta wa-link" href="#" data-wa data-wa-message="Olá! Tenho interesse na estrutura completa da Identidade Web.">Quero o plano anual</a>
+              <a class="btn btn-outline pricing-cta wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1!%20Tenho%20interesse%20na%20estrutura%20completa%20da%20Identidade%20Web." data-wa data-wa-message="Olá! Tenho interesse na estrutura completa da Identidade Web.">Quero o plano anual</a>
             </div>
           </article>
 
@@ -2336,7 +2735,7 @@
               <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Integrações</li>
               <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Orçamento personalizado</li>
             </ul>
-            <a class="btn btn-outline pricing-cta wa-link" href="#" data-wa data-wa-message="Olá! Tenho um projeto sob medida e gostaria de conversar.">Falar sobre meu projeto</a>
+            <a class="btn btn-outline pricing-cta wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1!%20Tenho%20um%20projeto%20sob%20medida%20e%20gostaria%20de%20conversar." data-wa data-wa-message="Olá! Tenho um projeto sob medida e gostaria de conversar.">Falar sobre meu projeto</a>
           </article>
 
         </div>
@@ -2347,7 +2746,7 @@
       <div class="container">
         <h2 id="cta-final-titulo" class="reveal">Pronto para existir na internet do jeito certo?</h2>
         <p class="reveal">Fale conosco e coloque seu negócio no Google e no Instagram com estrutura profissional.</p>
-        <a class="btn btn-primary btn-lg wa-link reveal reveal-delay-1" href="#" data-wa>Quero minha estrutura digital agora</a>
+        <a class="btn btn-primary btn-lg wa-link reveal reveal-delay-1" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web" data-wa>Quero minha estrutura digital agora</a>
       </div>
     </section>
     <div class="form-wrap"><iframe aria-label='Entre em Contato' frameborder="0" style="display:block;height:500px;width:100%;max-width:100%;border:none;" src='https://forms.zohopublic.com/contatoidenti1/form/PartnershipInquiryForm/formperma/RSjr6u_GCC7MPBTK-fJA3vc2InqcyBUrtEtasF_Nz3c'></iframe></div>
@@ -2359,7 +2758,7 @@
         <div class="footer-brand">Identidade Web</div>
         <p>© <span id="ano"></span> Identidade Web. Todos os direitos reservados.</p>
       </div>
-      <p><a class="wa-link" href="#" data-wa>Contato via WhatsApp</a></p>
+      <p><a href="conteudos/">Central de conteúdos</a> · <a class="wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web" data-wa>Contato via WhatsApp</a></p>
     </div>
   </footer>
 
@@ -2378,12 +2777,12 @@
         <p class="bob-error" id="bob-phone-error" role="alert">Esse número parece incompleto. Confere pra mim?</p>
         <button class="bob-submit" type="submit">Enviar número</button>
       </form>
-      <a class="bob-wa" id="bob-wa" href="#">Falar com a Identidade Web</a>
+      <a class="bob-wa" id="bob-wa" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web">Falar com a Identidade Web</a>
     </div>
-    <img class="bob-avatar" id="bob-avatar" src="assets/bob/bob-acenando.png" alt="Bob, assistente da Identidade Web" width="120" height="120">
+    <img class="bob-avatar" id="bob-avatar" src="assets/bob/bob-acenando.webp" alt="Bob, assistente da Identidade Web" width="120" height="120" onerror="this.onerror=null;this.src='assets/bob/bob-acenando.png'">
   </div>
 
-  <a class="wa-float wa-link" href="#" data-wa aria-label="Abrir WhatsApp, Identidade Web">
+  <a class="wa-float wa-link" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web" data-wa aria-label="Abrir WhatsApp, Identidade Web">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.881 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
   </a>
 
@@ -2466,43 +2865,6 @@
         return 1 - Math.pow(1 - t, 4);
       }
 
-      function animateValue(el, target, suffix, duration) {
-        var start = performance.now();
-        function frame(now) {
-          var p = Math.min((now - start) / duration, 1);
-          var eased = easeOutQuart(p);
-          var current = Math.round(eased * target);
-          el.textContent = current + suffix;
-          if (p < 1) requestAnimationFrame(frame);
-        }
-        requestAnimationFrame(frame);
-      }
-
-      var statsSection = document.getElementById('numeros');
-      var counted = false;
-      if (statsSection && 'IntersectionObserver' in window) {
-        var statsIo = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (!entry.isIntersecting || counted) return;
-              counted = true;
-              statsSection.querySelectorAll('.num').forEach(function (numEl) {
-                var target = parseInt(numEl.getAttribute('data-target'), 10);
-                var suffix = numEl.getAttribute('data-suffix') || '';
-                animateValue(numEl, target, suffix, 1800);
-              });
-              statsIo.disconnect();
-            });
-          },
-          { threshold: 0.35 }
-        );
-        statsIo.observe(statsSection);
-      } else if (statsSection) {
-        statsSection.querySelectorAll('.num').forEach(function (numEl) {
-          numEl.textContent = numEl.getAttribute('data-target') + (numEl.getAttribute('data-suffix') || '');
-        });
-      }
-
       // Logo marquee: duplicate track once for a seamless infinite scroll
       var logosTrack = document.getElementById('logos-track');
       if (logosTrack && !logosTrack.dataset.ready) {
@@ -2581,7 +2943,8 @@
         phoneForm.classList.remove('bob-is-hidden');
         avatar.classList.add('bob-is-fading');
         window.setTimeout(function () {
-          avatar.src = 'assets/bob/bob-beleza.png';
+          avatar.onerror = function () { this.onerror = null; this.src = 'assets/bob/bob-beleza.png'; };
+          avatar.src = 'assets/bob/bob-beleza.webp';
           avatar.classList.remove('bob-is-fading');
         }, 180);
         window.setTimeout(function () { phoneInput.focus(); }, 80);

@@ -2,15 +2,17 @@
   'use strict';
 
   var WHATSAPP_NUMBER = '5592992534622';
-  var WHATSAPP_MESSAGE = document.body.getAttribute('data-wa-message') ||
-    'Olá, quero criar minha estrutura digital com a Identidade Web';
+  var WHATSAPP_MESSAGE_DEFAULT = 'Olá, quero criar minha estrutura digital com a Identidade Web';
 
-  function buildWhatsAppUrl() {
-    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(WHATSAPP_MESSAGE);
+  function buildWhatsAppUrl(message) {
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
   }
 
   document.querySelectorAll('.wa-link').forEach(function (el) {
-    el.setAttribute('href', buildWhatsAppUrl());
+    var message = el.getAttribute('data-wa-message') ||
+      document.body.getAttribute('data-wa-message') ||
+      WHATSAPP_MESSAGE_DEFAULT;
+    el.setAttribute('href', buildWhatsAppUrl(message));
   });
 
   var navToggle = document.getElementById('nav-toggle');

@@ -1,0 +1,34 @@
+# Identidade Web — https://www.identidadeweb.com
+# Rastreadores de pesquisa e assistentes (navegação com permissão do usuário).
+# Política de treinamento de modelos: sem alteração nesta etapa (regra User-agent: * abaixo).
+# Login e CRM usam noindex no HTML; não bloqueamos aqui para o buscador ler a diretiva.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+Sitemap: https://www.identidadeweb.com/sitemap.xml

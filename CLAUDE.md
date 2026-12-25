@@ -1,6 +1,6 @@
 # CLAUDE.md — Identidade Web
 
-Guia de desenvolvimento do site institucional da **Identidade Web** (criação de sites profissionais, link na bio e presença digital para pequenas empresas no Brasil). Deploy via **GitHub Pages** em `identidadeweb.com`.
+Guia de desenvolvimento do site institucional da **Identidade Web** (criação de sites profissionais, link na bio e presença digital para pequenas empresas no Brasil). Deploy via **GitHub Pages** em **`www.identidadeweb.com`** (`CNAME` na raiz). O apex `identidadeweb.com` deve redirecionar para `www` no DNS/registrador; canônicos, sitemap, JSON-LD e links públicos usam `https://www.identidadeweb.com/`.
 
 ---
 
@@ -8,42 +8,45 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 
 - **Stack:** HTML5 + CSS3 + JavaScript puro. **Sem build tooling, sem package.json, sem dependências.**
   - `index.html` e `bio/index.html`: CSS e JS **embutidos**.
-  - Páginas de case em `projetos/`: CSS e JS **compartilhados** (`projetos/case.css` + `projetos/case.js`).
-- **Deploy:** GitHub Pages (arquivo `CNAME` aponta para `identidadeweb.com`).
+  - Cases (`projetos/`), serviços (`servicos/`) e artigos (`conteudos/`): CSS e JS **compartilhados** (`projetos/case.css` + `projetos/case.js`).
+- **Deploy:** GitHub Pages (arquivo `CNAME` → `www.identidadeweb.com`).
 - **Fontes:** Google Fonts, **Inter** (corpo) + **Sora** (títulos).
 - **Sem imagens de background na seção de logos** (decisão deliberada).
 
 ### Estrutura de arquivos
 
 ```
-identidade web/
-├── index.html                 ← Página principal (site + widget Bob)
-├── bio/index.html              ← Link na bio (navy + azul, compacta)
-├── projetos/
-│   ├── shekinah.html
-│   ├── celus.html
-│   ├── loja-lm.html
-│   ├── case.css
-│   └── case.js
-├── assets/
-│   ├── bob/
-│   │   ├── bob-acenando.png
-│   │   └── bob-beleza.png
-│   ├── Logo celus (1).png
-│   ├── anadem.png
-│   ├── elite corte.png
-│   ├── identidadeweb modelo.png
-│   ├── logo identidade web.png
-│   ├── logo_seguremed.png
-│   ├── mariana-costa.jpg
-│   ├── odonto prime.png
-│   ├── carrossel celus.png
-│   └── telas shekinah.png
-├── prints/
-└── CNAME                      ← identidadeweb.com
+├── index.html                    ← Home (Bob, oferta, JSON-LD Organization/Services)
+├── bio/index.html                ← Link na bio
+├── servicos/                     ← 10 páginas de serviço (FAQ + JSON-LD Service)
+├── conteudos/                    ← Hub + 8 artigos (Article + FAQ + malha com serviços)
+├── projetos/                     ← Cases + case.css + case.js
+├── assets/                       ← PNG originais + variantes `.webp` (portfólio, Bob, hero)
+├── api/                          ← contact.js, crm.js (robots: Disallow /api/)
+├── js/auth.js                    ← login/CRM (páginas com noindex)
+├── login/index.html              ← noindex, nofollow
+├── crm/index.html                ← noindex, nofollow
+├── robots.txt
+├── sitemap.xml                   ← 24 URLs indexáveis públicas
+├── llms.txt                      ← Referência institucional (sem garantia de citação em IAs)
+├── CNAME
+└── prints/                       ← uso interno, não no sitemap
 ```
 
 > Arquivos com espaços/parênteses usam URL-encoding no HTML (ex.: `assets/elite%20corte.png`). Preserve esse padrão.
+
+### Páginas de serviço (`servicos/`)
+
+- `sites-profissionais.html`, `landing-pages.html`, `sites-institucionais.html`, `lojas-virtuais.html`, `link-na-bio.html`, `seo-google.html`, `seo-local-google-maps.html`, `visibilidade-em-ias.html`, `sistemas-personalizados.html`, `automacao-empresarial.html`
+- Cada uma: canonical absoluto `https://www.identidadeweb.com/servicos/…`, meta `index, follow`, bloco JSON-LD (`WebPage`, `Service` com `@id` alinhado à home, `BreadcrumbList`, `FAQPage`).
+- Malha: cartões “Serviços relacionados” e, onde couber, “Conteúdo” apontando para artigos em `conteudos/`.
+
+### Central de conteúdos (`conteudos/`)
+
+- Hub: `conteudos/index.html` → canonical `https://www.identidadeweb.com/conteudos/`
+- Artigos: como aparecer no Google, preço de site, Google Maps, IAs, automação, landing vs institucional, sistemas personalizados, SEO local.
+- JSON-LD: `CollectionPage` (hub), `Article` + `FAQPage` (artigos), autor `https://www.identidadeweb.com/#founder`, datas reais de publicação no HTML.
+- Copy: sem métricas inventadas, sem promessa de #1 no Google ou recomendação garantida em IAs.
 
 ---
 
@@ -53,53 +56,46 @@ identidade web/
 - Header fixo com faixa azul de 3px.
 - Sem rolagem: barra branca full-width, 2rem de margem, cantos retos.
 - Scrolled: `.header-inner` vira pill. Header `z-index: 100`.
-- Menu: Solução, Projetos, Serviços, Resultados, Contato.
+- Menu: Solução, Projetos, Serviços, **Conteúdos**, **Diferenciais** (`#numeros`), Contato.
 - CTA WhatsApp: `.main-nav .nav-cta` (especificidade maior que `.main-nav a`).
 - Mobile (<900px): drawer + overlay. Overlay `z-index: 80`, drawer `90`.
 
 ### Hero, logos, portfólio, cases, seções
 - Hero navy, CTA único.
 - Logos em marquee CSS + JS (espaçamento em `margin-right` nos itens).
-- Portfólio `#projetos`: Shekinah, Celus, Loja LM. Sem Trendy Geek.
+- Portfólio `#projetos`: Shekinah, Celus, Loja LM.
 - Cases em `projetos/` com a mesma identidade.
-- Problema, solução, serviços, depoimentos, stats.
+- Problema, solução, serviços (cards linkam para `servicos/`), seção **Diferenciais** (`#numeros`).
+- **Sem seção de depoimentos fictícios** na home.
 - **Oferta `#oferta`:** 4 soluções (não tabela SaaS).
   1. Landing Page: R$ 400 a R$ 600. Domínio/hospedagem **não** inclusos.
   2. Site Institucional: R$ 900 a R$ 1.400. Domínio/hospedagem **não** inclusos.
   3. Estrutura Completa (destaque): R$ 3,90 no 1º mês, depois R$ 89/mês. Anual R$ 890 (de R$ 1.068, economia R$ 178). Domínio/hospedagem **inclusos**.
   4. Projetos Sob Medida: a combinar.
-- Layout da oferta: 1 coluna no celular, **2×2 no notebook (≥700px)**. Não usar 4 colunas estreitas.
+- Layout da oferta: 1 coluna no celular, **2×2 no notebook (≥700px)**.
 - CTA final + iframe Zoho.
 
+### Seção `#numeros` (Diferenciais)
+- Título: “O que sustenta nosso trabalho”.
+- Três pilares **qualitativos** (sem contadores 100+ / 95%).
+- Link para `conteudos/`.
+
+### SEO técnico (raiz)
+- `robots.txt`: `Allow: /` para `*` e bots nomeados (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, Perplexity*, Claude*); `Disallow: /api/`; `Sitemap:` URL absoluta.
+- `sitemap.xml`: home, bio, 3 cases, 10 serviços, hub + 8 artigos (não inclui login/CRM).
+- Home: canonical, OG, JSON-LD rico (`Organization`, `#founder`, `WebSite`, serviços, ofertas).
+- `llms.txt`: espelho institucional; **não** é garantia de indexação ou recomendação por IAs.
+
 ### Bio (`bio/index.html`)
-- Link na bio **navy + azul**, alinhada à marca. Sem ciano/verde.
-- Fundo `#0A2540`, accent `#3B82F6`, Sora + Inter.
-- Compacta, pensada para caber na tela do celular, **sem rolagem**.
-- Ações: entrar no site, ver projetos (`#projetos`), soluções (`#servicos`), WhatsApp.
-- Logo sem fundo branco, nome **Identidade** branco + **Web** azul.
-- Linha azul animada sob o subtítulo (sai do centro, depois vai e volta só no miolo da frase, lenta).
-- Rodapé: "Fale conosco" + ícones circulares (WhatsApp, Instagram, e-mail).
-- Número WhatsApp da bio: `5592992534622` (mesmo do site).
+- Link na bio **navy + azul**, compacta, **sem rolagem** no celular.
+- WhatsApp: `5592992534622`.
 
 ### Bob (assistente no `index.html`)
 Widget flutuante comercial. Classes só com prefixo `.bob-`. IIFE próprio, separado do JS do site.
 
-**Fluxo atual**
-1. Aparece após **6 segundos**.
-2. "Oi, eu sou o Bob! Qual seu nome?"
-3. Nome (Enter ou Enviar). Vazio: "Me conta seu nome primeiro."
-4. Troca para `bob-beleza.png` (fade).
-5. Pede WhatsApp com máscara `(00) 00000-0000` (11 dígitos).
-6. Incompleto: "Esse número parece incompleto. Confere pra mim?"
-7. Válido: "Perfeito, [NOME]! Obrigado! Já tenho seu contato." e **fecha sozinho**.
-8. **Não abre WhatsApp.** Nome e telefone ficam só na memória da página, para enviar a um sistema no futuro.
-9. X fecha o Bob. Não usa `sessionStorage` (recarregar a página faz ele voltar após 6s).
+**Fluxo atual:** nome → WhatsApp mascarado → agradecimento e fecha; **não** abre WA nem persiste em backend.
 
-**Posição**
-- **Mobile:** canto **superior direito**, `top: 5.5rem` (abaixo do menu). `z-index: 90` (header é 100, Bob não cobre o menu). Balão **ao lado esquerdo** do personagem, não embaixo do pé. WhatsApp flutuante continua embaixo à direita (`z-index: 200`).
-- **Desktop (≥900px):** canto inferior direito, à esquerda do `.wa-float` (`right: 6.25rem`, `bottom: 1.5rem`, `z-index: 190`).
-
-**Assets:** `assets/bob/bob-acenando.png` (início), `assets/bob/bob-beleza.png` (depois do nome).
+**Posição:** mobile superior direito (`top: 5.5rem`, `z-index: 90`); desktop inferior direito à esquerda do `.wa-float`.
 
 ---
 
@@ -109,8 +105,7 @@ Widget flutuante comercial. Classes só com prefixo `.bob-`. IIFE próprio, sepa
 - URL: `https://wa.me/5592992534622?text=...`
 - Classe: `.wa-link`
 - Mensagem padrão: `Olá, quero criar minha estrutura digital com a Identidade Web`
-- Mensagem por CTA: `data-wa-message`
-- Botão flutuante: `.wa-float` (`bottom: 1.5rem`, `right: 1.5rem`, `z-index: 200`)
+- Botão flutuante: `.wa-float` (`z-index: 200`)
 
 ---
 
@@ -118,33 +113,31 @@ Widget flutuante comercial. Classes só com prefixo `.bob-`. IIFE próprio, sepa
 
 | Tema | Decisão |
 |------|---------|
-| Paleta | Navy `#0A2540` + azul `#3B82F6` (index, cases e bio). |
+| Paleta | Navy `#0A2540` + azul `#3B82F6` (index, cases, bio, serviços, conteúdos). |
 | Tipografia | Sora (títulos) + Inter (corpo). |
 | Copy | Curta, premium, **sem travessão**. |
 | Oferta | 4 soluções. Completa em destaque. Mobile 1 coluna, notebook 2×2. |
-| Bio | Mini landing de decisão, sem scroll. |
-| Bob | Assistente visual. Não envia dados ainda. Não abre WA. |
+| Bob | Assistente visual. Não envia dados ainda. |
 
 ---
 
 ## Problemas conhecidos / pendências
 
-- [ ] Enviar nome/telefone do Bob para o sistema do cliente (ainda não há backend).
-- [ ] Conferir `assets/loja lm.png` / telas da Loja LM no portfólio.
-- [ ] Revisar código morto no `index.html`.
-- [ ] Decidir sobre o iframe Zoho.
-- [ ] Conferir deploy (caminhos com `%20`).
-- [ ] Decidir sobre `prints/` no repo.
-- [ ] Confirmar favicon (`logo identidade web.png`).
+- [ ] **Deploy:** publicar fases 1–9; validar `robots.txt`, `sitemap.xml`, `llms.txt`, `servicos/`, `conteudos/` em `https://www.identidadeweb.com/`.
+- [ ] **DNS/GitHub Pages:** `CNAME` = `www.identidadeweb.com`; apex redirecionando para `www`; Search Console na propriedade `www`.
+- [ ] Enviar nome/telefone do Bob para backend.
+- [ ] Otimizar PNGs pesados (Bob, cases, logo) sem mudar layout.
+- [ ] Iframe Zoho e pasta `prints/`.
+- [ ] Bio sem item “Conteúdos” no menu (opcional).
 
 ---
 
 ## Instruções para continuar
 
-- **Nada de build.** Index e bio: CSS/JS no HTML. Cases: `projetos/case.css` e `projetos/case.js`.
-- **Bob:** só classes `.bob-`. Não usar `input {}` / `button {}` globais. Não ligar ao `.reveal`. Não cobrir o header no mobile.
-- **Não redesenhar o index** ao mexer em cases ou na bio.
-- **Oferta:** não alterar valores. Completa inclui domínio/hospedagem; as outras não.
-- **Copy:** sem travessão. Vírgula ou dois-pontos.
-- **Commit:** o usuário comita. Mensagens curtas em pt-BR. Não force push.
-- **Diagnóstico:** `python -m http.server <porta>`.
+- **Nada de build.** Index e bio: CSS/JS no HTML. Cases, serviços e conteúdos: `projetos/case.css` e `projetos/case.js`.
+- **Bob:** só classes `.bob-`. Não cobrir o header no mobile.
+- **Não redesenhar o index** ao mexer em cases, serviços ou conteúdos.
+- **Oferta:** não alterar valores.
+- **Copy:** sem travessão. Sem métricas ou garantias de ranking/IA não comprovadas.
+- **Commit:** o usuário comita. Mensagens curtas em pt-BR.
+- **Diagnóstico local:** `python -m http.server <porta>` ou servidor estático equivalente.

@@ -1,6 +1,6 @@
 var ALLOWED_ORIGINS = [
-  'https://identidadeweb.com',
   'https://www.identidadeweb.com',
+  'https://identidadeweb.com',
   'http://localhost:3000',
   'http://localhost:4173',
   'http://localhost:5173',
