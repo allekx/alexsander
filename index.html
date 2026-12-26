@@ -1941,54 +1941,165 @@
       .pricing-cta { width: 100%; }
     }
 
-    /* CTA final */
-    .cta-final {
-      text-align: center;
-      padding: 4rem 0;
-      background: linear-gradient(180deg, var(--white) 0%, var(--gray-bg) 100%);
+    /* Contato (#contato) */
+    .contact-section {
+      padding: 4.5rem 0 4.75rem;
+      background: linear-gradient(165deg, #f0f4f8 0%, var(--white) 42%, #eef2f7 100%);
     }
-    .cta-final h2 {
-      font-family: 'Sora', sans-serif;
-      font-size: clamp(1.5rem, 4vw, 2.25rem);
-      margin-bottom: 1rem;
-      max-width: 28rem;
-      margin-inline: auto;
+    .contact-grid {
+      display: grid;
+      gap: 2.5rem;
+      align-items: start;
     }
-    .cta-final p {
-      color: var(--text-muted);
-      max-width: 26rem;
-      margin: 0 auto 2rem;
+    @media (min-width: 960px) {
+      .contact-grid {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 3rem;
+        align-items: center;
+      }
     }
     @media (max-width: 640px) {
-      .cta-final { padding: 3.5rem 0; }
+      .contact-section { padding: 3.5rem 0 3.75rem; }
     }
-
-    /* Embedded form (Zoho) — src carregado ao rolar até a área (#contato) */
-    .form-wrap {
-      width: 100%;
-      max-width: 100%;
-      overflow: hidden;
-      min-height: 500px;
-      background: var(--gray-bg);
+    .contact-intro { text-align: left; }
+    .contact-kicker {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
     }
-    .form-wrap iframe {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      height: 500px;
-      border: none;
+    .contact-intro h2 {
+      font-family: 'Sora', sans-serif;
+      font-size: clamp(1.55rem, 4.2vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      margin-bottom: 1rem;
+      max-width: 20ch;
     }
-    .zoho-form-placeholder {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 500px;
-      padding: 2rem;
-      font-size: 0.9375rem;
+    .contact-lead {
       color: var(--text-muted);
-      text-align: center;
+      font-size: 1rem;
+      line-height: 1.65;
+      margin-bottom: 1.5rem;
+      max-width: 34rem;
     }
-    .form-wrap.is-loaded .zoho-form-placeholder { display: none; }
+    .contact-trust {
+      list-style: none;
+      margin: 0 0 1.75rem;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .contact-trust li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.9375rem;
+      color: var(--navy);
+      line-height: 1.45;
+    }
+    .contact-trust svg {
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+      color: var(--accent);
+    }
+    .contact-wa-cta {
+      width: 100%;
+    }
+    @media (min-width: 480px) {
+      .contact-wa-cta { width: auto; }
+    }
+    .contact-form-panel {
+      padding: 1.75rem 1.5rem 1.65rem;
+      text-align: left;
+      background: var(--white);
+      border: 1px solid rgba(10, 37, 64, 0.08);
+      border-radius: calc(var(--radius) + 4px);
+      box-shadow: 0 20px 50px rgba(10, 37, 64, 0.1);
+    }
+    @media (min-width: 640px) {
+      .contact-form-panel { padding: 2rem 2rem 1.85rem; }
+    }
+    .contact-form-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 1.1rem;
+    }
+    .contact-form .field { margin-bottom: 0.85rem; }
+    .contact-form label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+    .contact-optional {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+    .contact-form input,
+    .contact-form select {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9375rem;
+      color: var(--navy);
+      background: var(--gray-bg);
+      border: 1px solid rgba(10, 37, 64, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .contact-form select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230A2540' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2.25rem;
+    }
+    .contact-form input:focus,
+    .contact-form select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .contact-form-hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .contact-form-error {
+      display: none;
+      margin: 0 0 1rem;
+      font-size: 0.875rem;
+      color: #b42318;
+    }
+    .contact-form-error.is-shown { display: block; }
+    .contact-form-success {
+      display: none;
+      margin: 0 0 1rem;
+      font-size: 0.9375rem;
+      color: var(--navy);
+      font-weight: 500;
+    }
+    .contact-form-success.is-shown { display: block; }
+    .contact-form .btn-primary {
+      width: 100%;
+      margin-top: 0.35rem;
+    }
+    .contact-form.is-busy .btn-primary {
+      opacity: 0.7;
+      pointer-events: none;
+    }
 
     /* Footer */
     .footer {
@@ -2931,23 +3042,64 @@
       </div>
     </section>
 
-    <section class="cta-final" id="contato" aria-labelledby="cta-final-titulo">
-      <div class="container">
-        <h2 id="cta-final-titulo" class="reveal">Pronto para existir na internet do jeito certo?</h2>
-        <p class="reveal">Fale conosco e coloque seu negócio no Google e no Instagram com estrutura profissional.</p>
-        <a class="btn btn-primary btn-lg wa-link reveal reveal-delay-1" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web" data-wa>Quero minha estrutura digital agora</a>
+    <section class="contact-section" id="contato" aria-labelledby="contato-titulo">
+      <div class="container contact-grid">
+        <div class="contact-intro reveal">
+          <p class="contact-kicker">Contato</p>
+          <h2 id="contato-titulo">Me conta o que você precisa</h2>
+          <p class="contact-lead">Criamos sua identidade na web sem complicação.</p>
+          <ul class="contact-trust">
+            <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> WhatsApp com atendimento de verdade</li>
+            <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Site e link na bio sempre juntos</li>
+            <li><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Você decide se quer avançar. Sem pressão</li>
+          </ul>
+          <a class="btn btn-primary btn-lg contact-wa-cta wa-link reveal reveal-delay-1" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web" data-wa>Quero falar no WhatsApp</a>
+        </div>
+        <div class="contact-form-panel reveal reveal-delay-2">
+          <h3 class="contact-form-title">Ou deixe seus dados aqui</h3>
+          <form id="site-contact-form" class="contact-form" novalidate>
+            <div class="contact-form-hp" aria-hidden="true">
+              <label for="site-contact-hp">Site</label>
+              <input type="text" id="site-contact-hp" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="site-contact-name">Nome</label>
+              <input id="site-contact-name" name="name" type="text" autocomplete="name" maxlength="100" required />
+            </div>
+            <div class="field">
+              <label for="site-contact-phone">WhatsApp</label>
+              <input id="site-contact-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="16" required />
+            </div>
+            <div class="field">
+              <label for="site-contact-business">Empresa <span class="contact-optional">opcional</span></label>
+              <input id="site-contact-business" name="company" type="text" autocomplete="organization" maxlength="120" placeholder="Nome do negócio" />
+            </div>
+            <div class="field">
+              <label for="site-contact-interest">Projeto</label>
+              <select id="site-contact-interest" name="project_interest" required>
+                <option value="" disabled selected>Escolha</option>
+                <option value="estrutura-web">Site + link na bio</option>
+                <option value="loja-online">Loja online</option>
+                <option value="sob-medida">Sob medida</option>
+                <option value="outros">Ainda estou vendo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="site-contact-hosting">Domínio e hospedagem</label>
+              <select id="site-contact-hosting" name="hosting_needs" required>
+                <option value="" disabled selected>Escolha</option>
+                <option value="preciso">Preciso de tudo</option>
+                <option value="ja-tenho">Já tenho</option>
+                <option value="nao-sei">Não sei ainda</option>
+              </select>
+            </div>
+            <p class="contact-form-error" id="site-contact-error" role="alert"></p>
+            <p class="contact-form-success" id="site-contact-success" role="status"></p>
+            <button type="submit" class="btn btn-primary" id="site-contact-submit">Enviar</button>
+          </form>
+        </div>
       </div>
     </section>
-    <div class="form-wrap" id="zoho-form-wrap">
-      <p class="zoho-form-placeholder" id="zoho-form-placeholder">O formulário de contato carrega ao chegar nesta área.</p>
-      <iframe
-        id="zoho-contact-iframe"
-        title="Formulário de contato, Identidade Web"
-        loading="lazy"
-        data-src="https://forms.zohopublic.com/contatoidenti1/form/PartnershipInquiryForm/formperma/RSjr6u_GCC7MPBTK-fJA3vc2InqcyBUrtEtasF_Nz3c"
-        width="100%"
-        height="500"></iframe>
-    </div>
   </main>
 
   <footer class="footer">
@@ -3001,34 +3153,103 @@
         el.setAttribute('href', buildWhatsAppUrl(el.getAttribute('data-wa-message')));
       });
 
-      // Zoho: carrega iframe só quando o bloco entra na viewport (menos peso na abertura da página)
+      function maskPhoneSite(value) {
+        var d = String(value || '').replace(/\D/g, '').slice(0, 11);
+        if (!d) return '';
+        if (d.length <= 2) return '(' + d;
+        if (d.length <= 7) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+        return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+      }
+
       (function () {
-        var wrap = document.getElementById('zoho-form-wrap');
-        var iframe = document.getElementById('zoho-contact-iframe');
-        if (!wrap || !iframe) return;
-        var src = iframe.getAttribute('data-src');
-        if (!src) return;
-        function loadZoho() {
-          if (iframe.src) return;
-          iframe.src = src;
-          wrap.classList.add('is-loaded');
-        }
-        if (!('IntersectionObserver' in window)) {
-          loadZoho();
-          return;
-        }
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                loadZoho();
-                observer.disconnect();
-              }
+        var form = document.getElementById('site-contact-form');
+        if (!form) return;
+        var nameInput = document.getElementById('site-contact-name');
+        var companyInput = document.getElementById('site-contact-business');
+        var phoneInput = document.getElementById('site-contact-phone');
+        var interestInput = document.getElementById('site-contact-interest');
+        var hostingInput = document.getElementById('site-contact-hosting');
+        var honeypot = document.getElementById('site-contact-hp');
+        var errorEl = document.getElementById('site-contact-error');
+        var successEl = document.getElementById('site-contact-success');
+        var submitBtn = document.getElementById('site-contact-submit');
+
+        phoneInput.addEventListener('input', function () {
+          phoneInput.value = maskPhoneSite(phoneInput.value);
+        });
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (honeypot && honeypot.value) return;
+          errorEl.classList.remove('is-shown');
+          successEl.classList.remove('is-shown');
+          errorEl.textContent = '';
+
+          var name = (nameInput.value || '').replace(/^\s+|\s+$/g, '');
+          var company = (companyInput.value || '').replace(/^\s+|\s+$/g, '');
+          var digits = (phoneInput.value || '').replace(/\D/g, '');
+          var interest = interestInput.value || '';
+          var hosting = hostingInput.value || '';
+
+          if (!name) {
+            errorEl.textContent = 'Informe seu nome.';
+            errorEl.classList.add('is-shown');
+            nameInput.focus();
+            return;
+          }
+          if (digits.length !== 11) {
+            errorEl.textContent = 'Confira o WhatsApp com DDD. São 11 números.';
+            errorEl.classList.add('is-shown');
+            phoneInput.focus();
+            return;
+          }
+          if (!interest) {
+            errorEl.textContent = 'Escolha o tipo de projeto.';
+            errorEl.classList.add('is-shown');
+            interestInput.focus();
+            return;
+          }
+          if (!hosting) {
+            errorEl.textContent = 'Escolha uma opção de domínio e hospedagem.';
+            errorEl.classList.add('is-shown');
+            hostingInput.focus();
+            return;
+          }
+
+          var payload = {
+            name: name,
+            phone: digits,
+            source: 'Site',
+            project_interest: interest,
+            hosting_needs: hosting
+          };
+          if (company) payload.company = company;
+
+          form.classList.add('is-busy');
+          submitBtn.textContent = 'Enviando...';
+
+          fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                if (!res.ok) throw new Error(data.error || 'Não foi possível enviar.');
+                successEl.textContent = 'Recebemos. Falamos com você no WhatsApp.';
+                successEl.classList.add('is-shown');
+                form.reset();
+              });
+            })
+            .catch(function (err) {
+              errorEl.textContent = err.message || 'Não foi possível enviar agora. Use o WhatsApp ao lado.';
+              errorEl.classList.add('is-shown');
+            })
+            .finally(function () {
+              form.classList.remove('is-busy');
+              submitBtn.textContent = 'Enviar';
             });
-          },
-          { rootMargin: '120px 0px' }
-        );
-        observer.observe(wrap);
+        });
       })();
 
       // Serviços: ver mais / ver menos

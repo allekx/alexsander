@@ -9,7 +9,7 @@ var ALLOWED_ORIGINS = [
 ];
 
 var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var CONTACT_FIELDS = 'id,name,phone,source,created_at';
+var CONTACT_FIELDS = 'id,name,phone,source,company,project_interest,hosting_needs,message,created_at';
 
 function setCors(req, res) {
   var origin = req.headers.origin || '';
@@ -72,6 +72,10 @@ function publicContact(row) {
     name: row.name,
     phone: row.phone,
     source: row.source,
+    company: row.company || '',
+    project_interest: row.project_interest || '',
+    hosting_needs: row.hosting_needs || '',
+    message: row.message || '',
     created_at: row.created_at
   };
 }

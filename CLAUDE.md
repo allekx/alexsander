@@ -4,7 +4,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 
 ### Produção (estado atual)
 
-- **Deploy:** fases 1–9 + melhorias recentes da home (serviços ver mais, diferenciais, Zoho lazy, logo WebP) quando publicadas no GitHub Pages.
+- **Deploy:** fases 1–9 + melhorias da home (serviços ver mais, diferenciais, formulário de contato, logo WebP) quando publicadas no GitHub Pages.
 - **Verificado em produção:** `robots.txt`, `sitemap.xml` (24 URLs), `llms.txt`, WebP (portfólio, Bob, hero, logo no header).
 - **Google Search Console:** propriedade conectada; sitemap `sitemap.xml` enviado.
 - **Sitemap público:** `https://www.identidadeweb.com/sitemap.xml`
@@ -25,7 +25,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ### Estrutura de arquivos
 
 ```
-├── index.html                    ← Home (Bob, oferta, Zoho, JSON-LD)
+├── index.html                    ← Home (Bob, formulário Site, oferta, JSON-LD)
 ├── bio/index.html                ← Link na bio
 ├── servicos/                     ← 10 páginas de serviço
 ├── conteudos/                    ← Hub + 8 artigos
@@ -41,6 +41,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── CNAME
 ├── .gitignore
 ├── scripts/                      ← validação opcional
+├── docs/supabase-contacts-lead-fields.sql
 └── prints/                       ← uso interno, fora do sitemap
 ```
 
@@ -73,9 +74,13 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - `#oferta`: 4 soluções (valores no guia; não alterar sem pedido).
 - Cases: Shekinah, Celus, Loja LM. Sem depoimentos fictícios na home.
 
-### Formulário Zoho (`#contato` + `.form-wrap`)
-- Iframe **sem `src` inicial**; `data-src` + `IntersectionObserver` (`#zoho-form-wrap`, `#zoho-contact-iframe`). Carrega ao rolar até a área. Placeholder `.zoho-form-placeholder` até carregar.
-- WhatsApp continua como CTA principal na seção `#contato`.
+### Formulário de contato (`#contato`)
+- Card `.contact-form-panel` com `#site-contact-form`: nome, WhatsApp (11 dígitos), mensagem opcional.
+- Envio: `POST /api/contact` com `{ name, phone, source: 'Site', company?, project_interest, hosting_needs, message? }` → Supabase `contacts`.
+- Layout em duas colunas (intro + briefing); campos: empresa, interesse, domínio/hospedagem (chips).
+- Origens no CRM: **Bob**, **Site**, **Manual**.
+- Honeypot `#site-contact-company` (anti-spam simples). WhatsApp continua como CTA acima do formulário.
+- **Supabase:** rodar uma vez `docs/supabase-contacts-lead-fields.sql` (`message`, `company`, `project_interest`, `hosting_needs`).
 
 ### SEO técnico (raiz)
 - **`robots.txt`:** busca e bots de resposta/citação (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `Perplexity*`, `Claude*`) com `Allow: /`. **`Disallow: /api/`**. Bots de **treinamento** com `Disallow: /`: `GPTBot`, `Google-Extended`, `CCBot`, `anthropic-ai`, `Bytespider`.
@@ -89,7 +94,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ### Bob (assistente)
 - Classes `.bob-` apenas; IIFE no `index.html`.
 - Fluxo: nome → telefone (11 dígitos) → mensagem de agradecimento → fecha. **Não abre WhatsApp** sozinho.
-- Após telefone válido: `sendBobContact` → `POST /api/contact` com `{ name, phone, source: 'Bob' }`. Erro só no `console` se a API falhar; depende de deploy da API + env Supabase.
+- Após telefone válido: `POST /api/contact` com `{ name, phone, source: 'Bob' }`. Erro só no `console` se a API falhar.
 
 ### Bio
 - Compacta, navy + azul. WhatsApp `5592992534622`.
@@ -122,14 +127,15 @@ Passos manuais (não há arquivo no repo):
 | Copy | Curta, premium, **sem travessão** |
 | Bob | Visual + captura; API Supabase quando hospedada |
 | `robots.txt` | Treino bloqueado; busca e IA-on-demand liberados |
-| Zoho | Mantido; carregamento tardio por scroll |
+| Formulário `#contato` | Integrado ao CRM via `/api/contact` (origem Site) |
 
 ---
 
 ## Problemas conhecidos / pendências
 
 - [x] Logo do header em WebP (`logo identidade web.webp`).
-- [x] Zoho com lazy load por viewport.
+- [x] Formulário próprio no `#contato` (substitui Zoho).
+- [ ] Rodar `docs/supabase-contacts-lead-fields.sql` no Supabase (colunas do briefing).
 - [x] Política de bots de treinamento no `robots.txt`.
 - [x] Documentação Bing (checklist acima).
 - [ ] Confirmar em produção: API `/api/contact` (Vercel ou equivalente) + variáveis `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.

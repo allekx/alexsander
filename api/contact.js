@@ -30,7 +30,7 @@ function readBody(req) {
     var size = 0;
     req.on('data', function (chunk) {
       size += chunk.length;
-      if (size > 4096) {
+      if (size > 8192) {
         reject(new Error('payload-too-large'));
         req.destroy();
         return;
@@ -75,8 +75,26 @@ module.exports = async function handler(req, res) {
   }
 
   var name = typeof data.name === 'string' ? data.name.replace(/^\s+|\s+$/g, '') : '';
-  var phone = typeof data.phone === 'string' ? data.phone : '';
+  var phone = typeof data.phone === 'string' ? data.phone.replace(/\D/g, '') : '';
   var source = typeof data.source === 'string' ? data.source.replace(/^\s+|\s+$/g, '') : '';
+  var message = typeof data.message === 'string' ? data.message.replace(/^\s+|\s+$/g, '') : '';
+  var company = typeof data.company === 'string' ? data.company.replace(/^\s+|\s+$/g, '') : '';
+  var projectInterest = typeof data.project_interest === 'string' ? data.project_interest.replace(/^\s+|\s+$/g, '') : '';
+  var hostingNeeds = typeof data.hosting_needs === 'string' ? data.hosting_needs.replace(/^\s+|\s+$/g, '') : '';
+
+  var INTERESTS = {
+    'estrutura-web': true,
+    'site-institucional': true,
+    'link-bio': true,
+    'loja-online': true,
+    'sob-medida': true,
+    outros: true
+  };
+  var HOSTING = {
+    preciso: true,
+    'ja-tenho': true,
+    'nao-sei': true
+  };
 
   if (!name) {
     sendJson(res, 400, { error: 'Nome é obrigatório.' });
@@ -92,9 +110,37 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  if (source !== 'Bob' && source !== 'Manual') {
+  if (source !== 'Bob' && source !== 'Manual' && source !== 'Site') {
     sendJson(res, 400, { error: 'Origem inválida.' });
     return;
+  }
+
+  if (message.length > 500) {
+    sendJson(res, 400, { error: 'Mensagem muito longa.' });
+    return;
+  }
+
+  if (company.length > 120) {
+    sendJson(res, 400, { error: 'Nome da empresa muito longo.' });
+    return;
+  }
+
+  if (source === 'Site') {
+    if (!projectInterest || !INTERESTS[projectInterest]) {
+      sendJson(res, 400, { error: 'Selecione o que você busca.' });
+      return;
+    }
+    if (!hostingNeeds || !HOSTING[hostingNeeds]) {
+      sendJson(res, 400, { error: 'Informe domínio e hospedagem.' });
+      return;
+    }
+  } else {
+    projectInterest = '';
+    hostingNeeds = '';
+  }
+
+  if (source === 'Bob') {
+    company = '';
   }
 
   var supabaseUrl = process.env.SUPABASE_URL;
@@ -116,11 +162,16 @@ module.exports = async function handler(req, res) {
         'Content-Type': 'application/json',
         Prefer: 'return=minimal'
       },
-      body: JSON.stringify({
-        name: name,
-        phone: phone,
-        source: source
-      })
+      body: JSON.stringify(
+        (function () {
+          var row = { name: name, phone: phone, source: source };
+          if (message) row.message = message;
+          if (company) row.company = company;
+          if (projectInterest) row.project_interest = projectInterest;
+          if (hostingNeeds) row.hosting_needs = hostingNeeds;
+          return row;
+        })()
+      )
     });
 
     if (!response.ok) {

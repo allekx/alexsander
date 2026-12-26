@@ -190,6 +190,15 @@
     }
     .badge-bob { background: var(--bob-bg); color: var(--bob-text); }
     .badge-manual { background: var(--manual-bg); color: var(--manual-text); }
+    .badge-site { background: rgba(59, 130, 246, 0.15); color: #1d4ed8; }
+    .msg-preview {
+      max-width: 14rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
     .actions { display: flex; gap: 0.35rem; }
     .link-btn {
       height: 36px;
@@ -356,8 +365,10 @@
           <thead>
             <tr>
               <th>Nome</th>
+              <th>Empresa</th>
               <th>Telefone</th>
               <th>Origem</th>
+              <th>Briefing</th>
               <th>Data</th>
               <th>Ações</th>
             </tr>
@@ -466,8 +477,56 @@
       }
 
       function badgeHtml(source) {
-        var isBob = source === 'Bob';
-        return '<span class="badge ' + (isBob ? 'badge-bob' : 'badge-manual') + '">' + (isBob ? 'Bob' : 'Manual') + '</span>';
+        if (source === 'Bob') return '<span class="badge badge-bob">Bob</span>';
+        if (source === 'Site') return '<span class="badge badge-site">Site</span>';
+        return '<span class="badge badge-manual">Manual</span>';
+      }
+
+      var INTEREST_LABELS = {
+        'estrutura-web': 'Site + link na bio',
+        'site-institucional': 'Site + link na bio',
+        'link-bio': 'Site + link na bio',
+        'loja-online': 'Loja ou catálogo',
+        'sob-medida': 'Sob medida',
+        outros: 'Definindo'
+      };
+      var HOSTING_LABELS = {
+        preciso: 'Precisa de domínio/hospedagem',
+        'ja-tenho': 'Já tem domínio/hospedagem',
+        'nao-sei': 'Não sabe ainda'
+      };
+
+      function textPreview(text, max) {
+        var t = String(text || '').replace(/^\s+|\s+$/g, '');
+        var limit = max || 80;
+        if (!t) return '';
+        return t.length > limit ? t.slice(0, limit - 3) + '...' : t;
+      }
+
+      function briefingPreview(c) {
+        var parts = [];
+        if (c.project_interest && INTEREST_LABELS[c.project_interest]) {
+          parts.push(INTEREST_LABELS[c.project_interest]);
+        }
+        if (c.hosting_needs && HOSTING_LABELS[c.hosting_needs]) {
+          parts.push(HOSTING_LABELS[c.hosting_needs]);
+        }
+        var msg = textPreview(c.message, 120);
+        if (msg) parts.push(msg);
+        if (!parts.length) return '—';
+        return textPreview(parts.join(' · '), 90);
+      }
+
+      function briefingTitle(c) {
+        var parts = [];
+        if (c.project_interest && INTEREST_LABELS[c.project_interest]) {
+          parts.push(INTEREST_LABELS[c.project_interest]);
+        }
+        if (c.hosting_needs && HOSTING_LABELS[c.hosting_needs]) {
+          parts.push(HOSTING_LABELS[c.hosting_needs]);
+        }
+        if (c.message) parts.push(c.message);
+        return parts.join('\n');
       }
 
       function escapeHtml(value) {
@@ -501,8 +560,9 @@
         var qDigits = digits(q);
         return contacts.filter(function (c) {
           var name = String(c.name || '').toLowerCase();
+          var company = String(c.company || '').toLowerCase();
           var phone = digits(c.phone);
-          return name.indexOf(q) !== -1 || (qDigits && phone.indexOf(qDigits) !== -1);
+          return name.indexOf(q) !== -1 || company.indexOf(q) !== -1 || (qDigits && phone.indexOf(qDigits) !== -1);
         });
       }
 
@@ -536,17 +596,20 @@
         tableBody.innerHTML = rows.map(function (c) {
           return '<tr>' +
             '<td class="name">' + escapeHtml(c.name) + '</td>' +
+            '<td>' + escapeHtml(c.company ? textPreview(c.company, 40) : '—') + '</td>' +
             '<td class="phone">' + escapeHtml(formatPhone(c.phone)) + '</td>' +
             '<td>' + badgeHtml(c.source) + '</td>' +
+            '<td><span class="msg-preview" title="' + escapeHtml(briefingTitle(c)) + '">' + escapeHtml(briefingPreview(c)) + '</span></td>' +
             '<td class="date">' + escapeHtml(formatDate(c.created_at)) + '</td>' +
             '<td>' + actionButtons(c.id) + '</td>' +
             '</tr>';
         }).join('');
 
         cardsEl.innerHTML = rows.map(function (c) {
+          var companyLine = c.company ? escapeHtml(c.company) + '<br>' : '';
           return '<article class="card">' +
             '<div class="card-top"><strong class="name">' + escapeHtml(c.name) + '</strong>' + badgeHtml(c.source) + '</div>' +
-            '<div class="card-meta">' + escapeHtml(formatPhone(c.phone)) + '<br>' + escapeHtml(formatDate(c.created_at)) + '</div>' +
+            '<div class="card-meta">' + companyLine + escapeHtml(formatPhone(c.phone)) + '<br>' + escapeHtml(briefingPreview(c)) + '<br>' + escapeHtml(formatDate(c.created_at)) + '</div>' +
             actionButtons(c.id) +
             '</article>';
         }).join('');
