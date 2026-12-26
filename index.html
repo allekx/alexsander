@@ -1963,17 +1963,32 @@
       .cta-final { padding: 3.5rem 0; }
     }
 
-    /* Embedded form (Zoho) */
+    /* Embedded form (Zoho) — src carregado ao rolar até a área (#contato) */
     .form-wrap {
       width: 100%;
       max-width: 100%;
       overflow: hidden;
+      min-height: 500px;
+      background: var(--gray-bg);
     }
     .form-wrap iframe {
       display: block;
       width: 100%;
       max-width: 100%;
+      height: 500px;
+      border: none;
     }
+    .zoho-form-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 500px;
+      padding: 2rem;
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .form-wrap.is-loaded .zoho-form-placeholder { display: none; }
 
     /* Footer */
     .footer {
@@ -2457,7 +2472,7 @@
   <header class="header" id="header">
     <div class="container header-inner">
       <a href="https://www.identidadeweb.com/" class="logo-link" aria-label="Identidade Web, Início">
-        <img class="logo-mark" src="assets/logo%20identidade%20web.png" alt="Identidade Web, criação de sites e estrutura digital para negócios locais" width="44" height="44" decoding="async" />
+        <picture><source type="image/webp" srcset="assets/logo%20identidade%20web.webp" /><img class="logo-mark" src="assets/logo%20identidade%20web.png" alt="Identidade Web, criação de sites e estrutura digital para negócios locais" width="44" height="44" decoding="async" /></picture>
         <span class="logo-text">Identidade <span>Web</span></span>
       </a>
 
@@ -2923,7 +2938,16 @@
         <a class="btn btn-primary btn-lg wa-link reveal reveal-delay-1" href="https://wa.me/5592992534622?text=Ol%C3%A1%2C%20quero%20criar%20minha%20estrutura%20digital%20com%20a%20Identidade%20Web" data-wa>Quero minha estrutura digital agora</a>
       </div>
     </section>
-    <div class="form-wrap"><iframe aria-label='Entre em Contato' frameborder="0" style="display:block;height:500px;width:100%;max-width:100%;border:none;" src='https://forms.zohopublic.com/contatoidenti1/form/PartnershipInquiryForm/formperma/RSjr6u_GCC7MPBTK-fJA3vc2InqcyBUrtEtasF_Nz3c'></iframe></div>
+    <div class="form-wrap" id="zoho-form-wrap">
+      <p class="zoho-form-placeholder" id="zoho-form-placeholder">O formulário de contato carrega ao chegar nesta área.</p>
+      <iframe
+        id="zoho-contact-iframe"
+        title="Formulário de contato, Identidade Web"
+        loading="lazy"
+        data-src="https://forms.zohopublic.com/contatoidenti1/form/PartnershipInquiryForm/formperma/RSjr6u_GCC7MPBTK-fJA3vc2InqcyBUrtEtasF_Nz3c"
+        width="100%"
+        height="500"></iframe>
+    </div>
   </main>
 
   <footer class="footer">
@@ -2976,6 +3000,36 @@
       document.querySelectorAll('.wa-link').forEach(function (el) {
         el.setAttribute('href', buildWhatsAppUrl(el.getAttribute('data-wa-message')));
       });
+
+      // Zoho: carrega iframe só quando o bloco entra na viewport (menos peso na abertura da página)
+      (function () {
+        var wrap = document.getElementById('zoho-form-wrap');
+        var iframe = document.getElementById('zoho-contact-iframe');
+        if (!wrap || !iframe) return;
+        var src = iframe.getAttribute('data-src');
+        if (!src) return;
+        function loadZoho() {
+          if (iframe.src) return;
+          iframe.src = src;
+          wrap.classList.add('is-loaded');
+        }
+        if (!('IntersectionObserver' in window)) {
+          loadZoho();
+          return;
+        }
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                loadZoho();
+                observer.disconnect();
+              }
+            });
+          },
+          { rootMargin: '120px 0px' }
+        );
+        observer.observe(wrap);
+      })();
 
       // Serviços: ver mais / ver menos
       var servicosWrap = document.getElementById('servicos-grid-wrap');
