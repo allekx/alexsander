@@ -104,8 +104,11 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - **Zoho removido**; não reintroduzir iframe.
 
 ### CRM (`crm/index.html` + `api/crm.js`)
-- Lista contatos com **Empresa**, **Briefing** (interesse + hospedagem + mensagem se houver). Badges: **Bob**, **Site**, **Manual**.
-- Auth: `js/auth.js` → `GET /api/public-config` → Supabase Auth no cliente; rotas CRM exigem Bearer JWT.
+- Acesso: `/login/` → `/crm/`. **Menu lateral:** Leads do site (padrão), Bob, Todos, Manual. Contadores por origem.
+- **Leads do site:** filtro `source === 'Site'`; botão **Ver** abre detalhe (empresa, projeto, domínio/hospedagem) + **Abrir WhatsApp**.
+- Tabela: Empresa, Briefing (interesse + hospedagem). Badges: **Bob**, **Site**, **Manual**. Cadastro manual só nas views Todos/Manual.
+- Formulário da home → `POST /api/contact` → mesma tabela `contacts` (origem **Site**).
+- Auth: `js/auth.js` → `GET /api/public-config` → Supabase Auth; rotas CRM exigem Bearer JWT.
 
 ### SEO técnico (raiz)
 - **`robots.txt`:** busca e bots de resposta/citação (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `Perplexity*`, `Claude*`) com `Allow: /`. **`Disallow: /api/`**. Bots de **treinamento** com `Disallow: /`: `GPTBot`, `Google-Extended`, `CCBot`, `anthropic-ai`, `Bytespider`.
