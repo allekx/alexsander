@@ -38,7 +38,7 @@ module.exports = async function handler(req, res) {
     var linked = await gcal.getAccount(ctx, ctx.user.id);
     var access = await gcal.validAccessToken(ctx, env, linked);
     if (!access) {
-      auth.sendJson(res, 409, { error: 'Conecte o Google Agenda no sino do CRM.' });
+      auth.sendJson(res, 409, { error: 'Agenda não conectada.' });
       return;
     }
 

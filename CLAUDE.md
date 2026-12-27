@@ -175,6 +175,7 @@ Passos manuais (não há arquivo no repo):
 |------|---------|
 | Paleta | Navy `#0A2540` + azul `#3B82F6` |
 | Copy | Curta, premium, **sem travessão** |
+| Textos no CRM | **Sem parágrafos explicativos**; vazio ou frase mínima (erro curto, rótulo). Detalhes ficam em `docs/`, não na UI |
 | Bob | Visual + captura; API Supabase quando hospedada |
 | `robots.txt` | Treino bloqueado; busca e IA-on-demand liberados |
 | Formulário `#contato` | Integrado ao CRM via `/api/contact` (origem Site) |

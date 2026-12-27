@@ -53,7 +53,7 @@ function missingTable(text) {
 
 function dbSetupError(detail) {
   if (missingTable(detail)) {
-    return 'Módulo financeiro não está no banco. No Supabase SQL Editor, rode docs/supabase-crm-funnel-clients.sql ou docs/supabase-service-renewals.sql.';
+    return 'Financeiro não configurado.';
   }
   if (/23503|foreign key/i.test(String(detail || ''))) {
     return 'Cliente não encontrado. Atualize a página e tente de novo.';

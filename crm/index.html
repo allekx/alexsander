@@ -833,7 +833,7 @@
             <strong>Domínios</strong>
             <button type="button" class="link-btn" id="notif-ics">Google Agenda</button>
           </div>
-          <p class="notif-hint">Conecte o Google Agenda. A URL de retorno do sistema é https://www.identidadeweb.com/api/google/calendar/callback</p>
+          <p class="notif-hint" hidden></p>
           <div id="notif-list"></div>
         </div>
       </div>
@@ -975,7 +975,7 @@
       <div class="page-head">
         <div>
           <h1 class="page-title">Vencimentos</h1>
-          <p class="page-lead">Serviços dos clientes e Google Agenda</p>
+          <p class="page-lead">Vencimentos</p>
         </div>
         <div class="page-head-actions">
           <button class="btn btn-ghost" type="button" id="renew-sync-all">Sincronizar Agenda</button>
@@ -1033,7 +1033,7 @@
       </div>
       <article class="panel notify-box">
         <h2 class="page-title" style="font-size:1.15rem;margin-bottom:0.35rem">Notificações WhatsApp</h2>
-        <p class="page-lead" id="notify-ready">WhatsApp desativado. Lembretes gratuitos do Google Agenda continuam valendo.</p>
+        <p class="page-lead" id="notify-ready" hidden></p>
         <form id="notify-form">
           <div class="field-grid">
             <div class="field"><label for="notify-sender">WhatsApp remetente (comercial)</label><input id="notify-sender" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" /></div>
@@ -1112,7 +1112,7 @@
         </div>
         <label class="field-check">
           <input type="checkbox" id="client-gcal" checked />
-          <span>Sincronizar validade do domínio com o Google Agenda (conecte pelo sino se ainda não conectou)</span>
+          <span>Google Agenda</span>
         </label>
         <p class="form-error" id="client-form-error"></p>
         <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close="client">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>

@@ -165,9 +165,9 @@
     if (E().notifyEnabled) E().notifyEnabled.checked = s.enabled === true;
     if (E().notifyProvider) E().notifyProvider.value = s.provider || 'none';
     if (E().notifyReady) {
-      E().notifyReady.textContent = s.ready
-        ? 'Provedor oficial pronto. Os lembretes do Google Agenda seguem ativos.'
-        : 'WhatsApp desativado. Lembretes gratuitos do Google Agenda continuam valendo.';
+      var readyTxt = s.ready ? 'Ativo' : '';
+      E().notifyReady.textContent = readyTxt;
+      E().notifyReady.hidden = !readyTxt;
     }
     var log = S().notifyLog || [];
     if (E().notifyLog) {
@@ -329,18 +329,12 @@
           }
           var cal = out.data.calendar || {};
           var wa = out.data.whatsapp || {};
-          var lines = [];
-          lines.push(cal.ok
-            ? 'Agenda: evento de teste em cerca de 3 minutos. Olhe o Google Agenda e o celular.'
-            : ('Agenda: ' + (cal.error || 'falhou.')));
-          if (wa.automatic) lines.push('WhatsApp: enviado pela Cloud API para o número cadastrado.');
-          else if (wa.wa_link) {
-            lines.push('WhatsApp automático está desligado. Vou abrir a conversa com o número pessoal cadastrado. Envie a mensagem para confirmar.');
-            window.open(wa.wa_link, '_blank', 'noopener');
-          } else {
-            lines.push('WhatsApp: cadastre o destinatário e salve antes de testar.');
+          if (!cal.ok) {
+            window.alert(cal.error || 'Agenda: falhou.');
+            return core.loadAll();
           }
-          window.alert(lines.join('\n'));
+          if (wa.wa_link) window.open(wa.wa_link, '_blank', 'noopener');
+          else if (!wa.automatic && !wa.wa_link) window.alert('Sem destinatário.');
           return core.loadAll();
         }).catch(function () {
           E().notifyTest.disabled = false;

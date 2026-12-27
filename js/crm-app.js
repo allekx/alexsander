@@ -146,7 +146,7 @@
       '\nEmpresa: ' + (c.company || '—') +
       '\nDomínio: ' + (c.domain || '—') +
       '\nValidade: ' + formatDate(c.domain_expires_on) +
-      '\n\nIdentidade Web. Depois de salvar no Google Agenda, ligue o aviso no celular. Se o Agenda estiver no WhatsApp, o lembrete chega por lá.';
+      '\n\nIdentidade Web.';
   }
 
   function googleCalendarUrl(c) {
@@ -448,11 +448,11 @@
       if (window.history && window.history.replaceState) {
         window.history.replaceState({}, '', window.location.pathname);
       }
-      if (gcal === 'ok') return 'Google Agenda conectado.';
-      if (gcal === 'denied') return 'Conexão com o Google Agenda cancelada.';
-      if (gcal === 'sql') return 'Rode o SQL docs/supabase-google-calendar.sql no Supabase.';
-      if (gcal === 'config') return 'Faltam GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET na Vercel.';
-      return 'Não foi possível conectar o Google Agenda.';
+      if (gcal === 'ok') return 'Conectado.';
+      if (gcal === 'denied') return 'Cancelado.';
+      if (gcal === 'sql') return 'SQL pendente.';
+      if (gcal === 'config') return 'Config pendente.';
+      return 'Falhou.';
     } catch (err) {
       return '';
     }
@@ -522,9 +522,9 @@
       els.notifIcs.textContent = state.gcalConnected ? 'Sincronizar' : 'Conectar';
     }
     if (els.notifHint) {
-      els.notifHint.textContent = state.gcalConnected
-        ? ('Conectado' + (state.gcalEmail ? ' (' + state.gcalEmail + ')' : '') + '. Sincronizar cria os vencimentos na sua agenda. O Google Agenda avisa no celular e no WhatsApp, se estiver ligado.')
-        : 'Conecte o Google Agenda. A URL de retorno do sistema é https://www.identidadeweb.com/api/google/calendar/callback';
+      var hint = state.gcalConnected ? (state.gcalEmail || 'Conectado') : '';
+      els.notifHint.textContent = hint;
+      els.notifHint.hidden = !hint;
     }
     if (!els.notifList) return;
     if (!n) {
@@ -718,7 +718,7 @@
           return;
         }
         pushToGoogleAgenda(list).then(function (ok) {
-          window.alert(ok ? 'Eventos enviados ao Google Agenda.' : 'Não foi possível sincronizar. Conecte o Google Agenda de novo.');
+          if (!ok) window.alert('Não sincronizou.');
         });
       });
     }
@@ -777,8 +777,6 @@
           var dr = created && created.domain_renewal;
           if (dr && dr.sync_error && dr.sync_status !== 'synced') {
             window.alert(dr.sync_error);
-          } else if (dr && dr.sync_status === 'synced') {
-            window.alert('Cliente salvo. O vencimento do domínio foi enviado ao Google Agenda.');
           }
           return loadAll();
         });

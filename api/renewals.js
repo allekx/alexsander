@@ -7,7 +7,7 @@ function missingTable(text) {
 }
 
 function tableHint() {
-  return 'Rode docs/supabase-service-renewals.sql no Supabase.';
+  return 'Vencimentos não configurados.';
 }
 
 function publicRow(row) {
