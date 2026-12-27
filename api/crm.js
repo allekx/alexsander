@@ -9,7 +9,33 @@ var ALLOWED_ORIGINS = [
 ];
 
 var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var CONTACT_FIELDS = 'id,name,phone,source,company,project_interest,hosting_needs,message,created_at';
+var CONTACT_FIELDS_FULL =
+  'id,name,phone,source,company,project_interest,hosting_needs,message,created_at';
+var CONTACT_FIELDS_CORE = 'id,name,phone,source,created_at';
+
+function listContactsFromSupabase(endpoint, serviceKey) {
+  return fetch(
+    endpoint + '?select=' + CONTACT_FIELDS_FULL + '&order=created_at.desc',
+    { method: 'GET', headers: serviceHeaders(serviceKey) }
+  ).then(function (listRes) {
+    if (listRes.ok) return listRes.json();
+    return listRes.text().then(function (detail) {
+      console.error('crm api: list failed (full fields)', listRes.status, detail);
+      return fetch(
+        endpoint + '?select=' + CONTACT_FIELDS_CORE + '&order=created_at.desc',
+        { method: 'GET', headers: serviceHeaders(serviceKey) }
+      ).then(function (fallbackRes) {
+        if (!fallbackRes.ok) {
+          return fallbackRes.text().then(function (fallbackDetail) {
+            console.error('crm api: list failed (core fields)', fallbackRes.status, fallbackDetail);
+            return { error: true };
+          });
+        }
+        return fallbackRes.json();
+      });
+    });
+  });
+}
 
 function setCors(req, res) {
   var origin = req.headers.origin || '';
@@ -170,20 +196,11 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      var listRes = await fetch(
-        endpoint + '?select=' + CONTACT_FIELDS + '&order=created_at.desc',
-        {
-          method: 'GET',
-          headers: serviceHeaders(serviceKey)
-        }
-      );
-      if (!listRes.ok) {
-        var listDetail = await listRes.text();
-        console.error('crm api: list failed', listRes.status, listDetail);
+      var rows = await listContactsFromSupabase(endpoint, serviceKey);
+      if (!rows || rows.error) {
         sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
         return;
       }
-      var rows = await listRes.json();
       sendJson(res, 200, Array.isArray(rows) ? rows.map(publicContact) : []);
       return;
     }

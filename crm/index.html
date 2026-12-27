@@ -494,6 +494,7 @@
       <div class="state" id="state-loading">Carregando contatos...</div>
       <div class="state" id="state-error" hidden>
         <p>Não foi possível carregar os contatos.</p>
+        <p style="font-size:0.88rem;margin-top:0.5rem">Confira se a API está no ar na Vercel (<code>/api/crm</code>) e se o Supabase tem a tabela <code>contacts</code>.</p>
       </div>
       <div class="state" id="state-empty" hidden>
         <p id="empty-message">Nenhum lead do site ainda.</p>
@@ -824,8 +825,6 @@
         pageLeadEl.textContent = meta.lead;
         emptyMessageEl.textContent = meta.empty;
         statVisibleLabelEl.textContent = meta.statLabel;
-        addBtn.hidden = view === 'site' || view === 'bob';
-        emptyAddBtn.hidden = addBtn.hidden;
         render();
       }
 
@@ -873,6 +872,12 @@
 
         if (!inView.length) {
           emptyEl.hidden = false;
+          emptyAddBtn.hidden = false;
+          if (contacts.length && activeView !== 'all') {
+            emptyMessageEl.textContent =
+              VIEW_META[activeView].empty +
+              ' Você tem ' + contacts.length + ' contato(s) no CRM. Abra Todos ou Manual no menu.';
+          }
           return;
         }
 
@@ -1046,6 +1051,7 @@
         formSubmit.disabled = true;
         formSubmit.textContent = 'Salvando...';
 
+        var creating = !editingId;
         var req = editingId
           ? api('PATCH', { id: editingId, name: name, phone: phone })
           : api('POST', { name: name, phone: phone });
@@ -1053,11 +1059,23 @@
         req.then(function (res) {
           if (!res) return;
           if (!res.ok) throw new Error('save');
+          return res.json().catch(function () { return null; });
+        }).then(function (saved) {
           closeForm();
+          if (saved && saved.id && creating) {
+            var exists = false;
+            for (var i = 0; i < contacts.length; i++) {
+              if (contacts[i].id === saved.id) { exists = true; break; }
+            }
+            if (!exists) contacts.unshift(saved);
+            if (saved.source === 'Manual') setActiveView('manual');
+            else if (saved.source === 'Site') setActiveView('site');
+            else render();
+          }
           return loadContacts();
         }).catch(function () {
           console.error('CRM: não foi possível salvar o contato.');
-          showFormError(editingId ? 'Não foi possível salvar as alterações.' : 'Não foi possível adicionar o contato.');
+          showFormError(editingId ? 'Não foi possível salvar as alterações.' : 'Não foi possível adicionar. Veja se a API na Vercel está publicada.');
           sending = false;
           formSubmit.disabled = false;
           formSubmit.textContent = 'Salvar';
