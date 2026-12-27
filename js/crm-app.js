@@ -18,7 +18,10 @@
     query: '',
     sending: false,
     gcalConnected: false,
-    gcalEmail: ''
+    gcalEmail: '',
+    renewals: [],
+    notifySettings: null,
+    notifyLog: []
   };
 
   var els = {};
@@ -100,6 +103,9 @@
   }
 
   function domainAlerts() {
+    if (window.IWRenewals && state.renewals && state.renewals.length) {
+      return window.IWRenewals.alerts();
+    }
     return clientsWithDomainDate().map(function (c) {
       var days = daysUntil(c.domain_expires_on);
       return { client: c, days: days, tone: expiryTone(days) };
@@ -397,7 +403,7 @@
     if (els.dashDomains) {
       var alerts = domainAlerts();
       if (!alerts.length) {
-        els.dashDomains.innerHTML = '<p class="state" style="padding:0">Nenhum domínio vence nos próximos 30 dias.</p>';
+        els.dashDomains.innerHTML = '<p class="state" style="padding:0">Nenhum serviço vence nos próximos 30 dias.</p>';
       } else {
         els.dashDomains.innerHTML = alerts.map(function (item) {
           var c = item.client;
@@ -537,6 +543,7 @@
     if (state.module === 'funnel') renderFunnel();
     if (state.module === 'clients') renderClients();
     if (state.module === 'finance') renderFinance();
+    if (window.IWRenewals) window.IWRenewals.render();
     renderNotifs();
     if (els.countLeads) els.countLeads.textContent = String(state.contacts.length);
     if (els.countClients) els.countClients.textContent = String(state.clients.length);
@@ -547,11 +554,15 @@
     return Promise.all([
       api('/api/crm', 'GET').then(function (r) { return r && r.ok ? r.json() : []; }),
       api('/api/clients', 'GET').then(function (r) { return r && r.ok ? r.json() : []; }),
-      api('/api/finance', 'GET').then(function (r) { return r && r.ok ? r.json() : []; })
+      api('/api/finance', 'GET').then(function (r) { return r && r.ok ? r.json() : []; }),
+      api('/api/renewals', 'GET').then(function (r) { return r && r.ok ? r.json() : []; }),
+      api('/api/notify-settings', 'GET').then(function (r) { return r && r.ok ? r.json() : {}; })
     ]).then(function (data) {
       state.contacts = Array.isArray(data[0]) ? data[0] : [];
       state.clients = Array.isArray(data[1]) ? data[1] : [];
       state.billing = Array.isArray(data[2]) ? data[2] : [];
+      if (window.IWRenewals) window.IWRenewals.ingest(data[3], data[4]);
+      if (window.IWRenewals) window.IWRenewals.refreshFilters();
       els.globalLoading.hidden = true;
       els.globalError.hidden = true;
       return loadGcalStatus().then(function () { render(); });
@@ -713,24 +724,21 @@
       var addToGcal = !!(els.clientGcal && els.clientGcal.checked && payload.domain_expires_on);
       api('/api/clients', id ? 'PATCH' : 'POST', payload).then(function (res) {
         if (!res || !res.ok) throw new Error('fail');
-        setModal(els.clientModal, false);
-        if (addToGcal) {
-          var eventClient = {
-            id: id || '',
-            name: payload.name,
-            company: payload.company,
-            domain: payload.domain,
-            domain_expires_on: payload.domain_expires_on
-          };
-          if (state.gcalConnected) {
-            pushToGoogleAgenda([eventClient]).then(function (ok) {
-              if (!ok) openGoogleCalendar(eventClient);
-            });
-          } else {
-            openGoogleCalendar(eventClient);
+        return res.json().then(function (created) {
+          setModal(els.clientModal, false);
+          var clientId = id || (created && created.id);
+          if (addToGcal && clientId) {
+            return api('/api/renewals', 'POST', {
+              client_id: clientId,
+              service_name: 'Domínio',
+              service_type: 'dominio',
+              identifier: payload.domain,
+              expires_on: payload.domain_expires_on,
+              remind_days: [30, 15, 7, 1, 0]
+            }).then(function () { return loadAll(); });
           }
-        }
-        return loadAll();
+          return loadAll();
+        });
       }).catch(function () {
         els.clientFormError.textContent = 'Não foi possível salvar.';
         els.clientFormError.classList.add('is-shown');
@@ -917,6 +925,37 @@
     els.globalError = document.getElementById('global-error');
     els.countLeads = document.getElementById('count-leads');
     els.countClients = document.getElementById('count-clients');
+    els.countRenewals = document.getElementById('count-renewals');
+    els.renewKpis = document.getElementById('renew-kpis');
+    els.renewBody = document.getElementById('renew-body');
+    els.renewEmpty = document.getElementById('renew-empty');
+    els.renewNone = document.getElementById('renew-none');
+    els.addRenewal = document.getElementById('add-renewal-btn');
+    els.renewSyncAll = document.getElementById('renew-sync-all');
+    els.renewSearch = document.getElementById('renew-search');
+    els.renewFilterClient = document.getElementById('renew-filter-client');
+    els.renewFilterType = document.getElementById('renew-filter-type');
+    els.renewFilterStatus = document.getElementById('renew-filter-status');
+    els.renewFilterPeriod = document.getElementById('renew-filter-period');
+    els.renewModal = document.getElementById('renewal-modal');
+    els.renewForm = document.getElementById('renew-form');
+    els.renewId = document.getElementById('renew-id');
+    els.renewClient = document.getElementById('renew-client');
+    els.renewName = document.getElementById('renew-name');
+    els.renewType = document.getElementById('renew-type');
+    els.renewIdent = document.getElementById('renew-ident');
+    els.renewDate = document.getElementById('renew-date');
+    els.renewNotes = document.getElementById('renew-notes');
+    els.renewReminds = document.getElementById('renew-reminds');
+    els.renewError = document.getElementById('renew-error');
+    els.renewTitle = document.getElementById('renew-modal-title');
+    els.notifyForm = document.getElementById('notify-form');
+    els.notifySender = document.getElementById('notify-sender');
+    els.notifyDest = document.getElementById('notify-dest');
+    els.notifyEnabled = document.getElementById('notify-enabled');
+    els.notifyProvider = document.getElementById('notify-provider');
+    els.notifyReady = document.getElementById('notify-ready');
+    els.notifyLog = document.getElementById('notify-log');
     els.detailModal = document.getElementById('detail-modal');
     els.detailTitle = document.getElementById('detail-title');
     els.detailBody = document.getElementById('detail-body');
@@ -955,6 +994,23 @@
     document.documentElement.classList.remove('auth-pending');
     cacheEls();
     bindEvents();
+    if (window.IWRenewals) {
+      window.IWRenewals.bind({
+        api: api,
+        state: state,
+        els: els,
+        escapeHtml: escapeHtml,
+        formatDate: formatDate,
+        clientName: clientName,
+        setModal: setModal,
+        fillClientSelect: fillClientSelect,
+        maskPhone: maskPhone,
+        daysUntil: daysUntil,
+        expiryTone: expiryTone,
+        expiryLabel: expiryLabel,
+        loadAll: loadAll
+      });
+    }
     setModule('dashboard');
     var gcalNote = gcalMessageFromQuery();
     loadAll().then(function () {

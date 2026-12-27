@@ -1,5 +1,6 @@
 var crypto = require('crypto');
 var auth = require('./crm-auth');
+var renewalUtils = require('./renewal-utils');
 
 var SCOPES = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email';
 var TABLE = '/rest/v1/google_calendar_accounts';
@@ -178,6 +179,83 @@ async function validAccessToken(ctx, env, account) {
   return refreshed.access_token;
 }
 
+function isRevokedError(data) {
+  var err = data && (data.error || data.error_description || '');
+  return /invalid_grant|revoked|unauthorized/i.test(String(err));
+}
+
+async function accessForUser(ctx, userId) {
+  var env = googleEnv();
+  if (!env) return { error: 'config' };
+  var account = await getAccount(ctx, userId);
+  if (!account || !account.refresh_token) return { error: 'disconnected' };
+  var exp = account.access_token_expires_at ? Date.parse(account.access_token_expires_at) : 0;
+  if (account.access_token && exp && Date.now() < exp) {
+    return { token: account.access_token, email: account.google_email || '' };
+  }
+  var refreshed = await refreshAccess(account.refresh_token, env);
+  if (!refreshed) {
+    return { error: isRevokedError({}) ? 'revoked' : 'refresh' };
+  }
+  await saveTokens(ctx, userId, refreshed, account.google_email);
+  return { token: refreshed.access_token, email: account.google_email || '' };
+}
+
+async function calendarRequest(accessToken, method, eventId, payload) {
+  var url = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+  if (eventId) url += '/' + encodeURIComponent(eventId);
+  var res = await fetch(url, {
+    method: method,
+    headers: {
+      Authorization: 'Bearer ' + accessToken,
+      'Content-Type': 'application/json'
+    },
+    body: payload ? JSON.stringify(payload) : undefined
+  });
+  var text = await res.text();
+  var data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch (err) { data = { raw: text }; }
+  return { ok: res.ok, status: res.status, data: data };
+}
+
+async function upsertEvent(accessToken, eventId, payload) {
+  if (eventId) {
+    var patched = await calendarRequest(accessToken, 'PATCH', eventId, payload);
+    if (patched.ok && patched.data && patched.data.id) return { id: patched.data.id };
+    if (patched.status !== 404) return { error: true, status: patched.status };
+  }
+  var created = await calendarRequest(accessToken, 'POST', '', payload);
+  if (created.ok && created.data && created.data.id) return { id: created.data.id };
+  return { error: true, status: created.status };
+}
+
+async function deleteEvent(accessToken, eventId) {
+  if (!eventId) return true;
+  var res = await calendarRequest(accessToken, 'DELETE', eventId);
+  return res.ok || res.status === 404 || res.status === 410;
+}
+
+async function syncServiceRenewal(accessToken, row, client) {
+  var main = await upsertEvent(accessToken, row.google_event_id, renewalUtils.mainEventPayload(row, client));
+  if (main.error) return { error: true, status: main.status };
+  var nudgeId = row.google_nudge_event_id || '';
+  if (renewalUtils.needsNudge(row.remind_days, row.expires_on)) {
+    var nudge = await upsertEvent(accessToken, nudgeId, renewalUtils.nudgeEventPayload(row, client));
+    if (nudge.error) return { error: true, status: nudge.status, google_event_id: main.id };
+    nudgeId = nudge.id;
+  } else if (nudgeId) {
+    await deleteEvent(accessToken, nudgeId);
+    nudgeId = '';
+  }
+  return { google_event_id: main.id, google_nudge_event_id: nudgeId };
+}
+
+async function unsyncServiceRenewal(accessToken, row) {
+  await deleteEvent(accessToken, row.google_event_id);
+  await deleteEvent(accessToken, row.google_nudge_event_id);
+  return true;
+}
+
 function addDaysISO(value, days) {
   var m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return '';
@@ -250,6 +328,11 @@ module.exports = {
   saveTokens: saveTokens,
   validAccessToken: validAccessToken,
   createEvent: createEvent,
+  upsertEvent: upsertEvent,
+  deleteEvent: deleteEvent,
+  syncServiceRenewal: syncServiceRenewal,
+  unsyncServiceRenewal: unsyncServiceRenewal,
+  accessForUser: accessForUser,
   crmRedirect: crmRedirect,
   deleteAccount: deleteAccount,
   addDaysISO: addDaysISO

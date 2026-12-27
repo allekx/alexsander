@@ -196,6 +196,7 @@
     }
     .page-head .page-title { margin-bottom: 0.2rem; }
     .page-head .page-lead { margin-bottom: 0; }
+    .page-head-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .filter-label {
       font-size: 0.72rem;
       font-weight: 700;
@@ -662,6 +663,29 @@
     .dash-kpi--blue { background: linear-gradient(145deg, #2563EB, #3B82F6); }
     .dash-kpi--green { background: linear-gradient(145deg, #047857, #10B981); }
     .dash-kpi--amber { background: linear-gradient(145deg, #B45309, #F59E0B); }
+    .dash-kpi--rose { background: linear-gradient(145deg, #9F1239, #E11D48); }
+    #renew-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .renew-filters {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin: 0 0 1rem;
+    }
+    .renew-filters select {
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0 0.85rem;
+      background: var(--input-bg);
+      color: var(--navy);
+      font: 400 0.92rem/1 Inter, system-ui, sans-serif;
+    }
+    .renew-filters .search { width: 100%; }
+    .notify-box { margin-top: 1.1rem; padding: 1.1rem 1.2rem; }
+    .remind-grid { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.35rem 0 0.7rem; }
+    @media (max-width: 900px) {
+      .renew-filters { grid-template-columns: 1fr 1fr; }
+    }
     .dash-grid {
       display: grid;
       grid-template-columns: 1.2fr 0.8fr;
@@ -834,6 +858,7 @@
       <button type="button" class="nav-item" data-module="funnel">Funil <span class="nav-count" id="count-leads">0</span></button>
       <button type="button" class="nav-item" data-module="clients">Clientes <span class="nav-count" id="count-clients">0</span></button>
       <button type="button" class="nav-item" data-module="finance">Financeiro</button>
+      <button type="button" class="nav-item" data-module="renewals">Vencimentos <span class="nav-count" id="count-renewals">0</span></button>
     </nav>
 
   <main class="app-main">
@@ -860,7 +885,7 @@
         </article>
       </div>
       <article class="dash-panel" style="margin-top:0.85rem">
-        <h2>Domínios a vencer</h2>
+        <h2>Serviços a vencer</h2>
         <div id="dash-domains"></div>
       </article>
     </section>
@@ -944,6 +969,101 @@
         </div>
       </div>
     </section>
+
+    <section data-module-panel="renewals" hidden>
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Vencimentos</h1>
+          <p class="page-lead">Serviços dos clientes e Google Agenda</p>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn btn-ghost" type="button" id="renew-sync-all">Sincronizar Agenda</button>
+          <button class="btn btn-primary" type="button" id="add-renewal-btn">+ Vencimento</button>
+        </div>
+      </div>
+      <div class="dash-kpis" id="renew-kpis"></div>
+      <div class="renew-filters">
+        <select id="renew-filter-client" aria-label="Cliente"><option value="">Cliente</option></select>
+        <select id="renew-filter-type" aria-label="Serviço">
+          <option value="">Tipo</option>
+          <option value="dominio">Domínio</option>
+          <option value="hospedagem">Hospedagem</option>
+          <option value="ssl">Certificado SSL</option>
+          <option value="contrato">Contrato</option>
+          <option value="licenca">Licença</option>
+          <option value="manutencao">Manutenção</option>
+          <option value="outros">Outros</option>
+        </select>
+        <select id="renew-filter-status" aria-label="Status">
+          <option value="">Status</option>
+          <option value="ativo">Ativo</option>
+          <option value="vencido">Vencido</option>
+          <option value="renovado">Renovado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+        <select id="renew-filter-period" aria-label="Período">
+          <option value="">Período</option>
+          <option value="30">30 dias</option>
+          <option value="7">7 dias</option>
+          <option value="overdue">Vencidos</option>
+        </select>
+        <input class="search" id="renew-search" type="search" placeholder="Buscar..." autocomplete="off" />
+      </div>
+      <div class="panel">
+        <p class="state" id="renew-empty" hidden>Nenhum vencimento ainda.</p>
+        <p class="state" id="renew-none" hidden>Nenhum resultado.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <th>Tipo</th>
+                <th>Identificação</th>
+                <th>Vencimento</th>
+                <th>Status</th>
+                <th>Agenda</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="renew-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <article class="panel notify-box">
+        <h2 class="page-title" style="font-size:1.15rem;margin-bottom:0.35rem">Notificações WhatsApp</h2>
+        <p class="page-lead" id="notify-ready">WhatsApp desativado. Lembretes gratuitos do Google Agenda continuam valendo.</p>
+        <form id="notify-form">
+          <div class="field-grid">
+            <div class="field"><label for="notify-sender">WhatsApp remetente (comercial)</label><input id="notify-sender" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" /></div>
+            <div class="field"><label for="notify-dest">WhatsApp destinatário</label><input id="notify-dest" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" /></div>
+            <div class="field">
+              <label for="notify-provider">Provedor</label>
+              <select id="notify-provider">
+                <option value="none">Nenhum (só Google Agenda)</option>
+                <option value="whatsapp_cloud">WhatsApp Cloud API (oficial)</option>
+              </select>
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <label class="field-check"><input type="checkbox" id="notify-enabled" /> <span>Ativar quando o provedor oficial estiver configurado</span></label>
+            </div>
+          </div>
+          <p class="filter-label">Antecedência (para o provedor futuro)</p>
+          <div class="remind-grid">
+            <label class="field-check"><input type="checkbox" name="remind" value="30" checked /> <span>30 dias</span></label>
+            <label class="field-check"><input type="checkbox" name="remind" value="15" checked /> <span>15 dias</span></label>
+            <label class="field-check"><input type="checkbox" name="remind" value="7" checked /> <span>7 dias</span></label>
+            <label class="field-check"><input type="checkbox" name="remind" value="1" checked /> <span>1 dia</span></label>
+            <label class="field-check"><input type="checkbox" name="remind" value="0" checked /> <span>No dia</span></label>
+          </div>
+          <div class="dialog-actions" style="margin-top:0.4rem">
+            <button class="btn btn-primary" type="submit">Salvar notificações</button>
+          </div>
+        </form>
+        <h3 style="margin:1.1rem 0 0.5rem;font-family:Sora,sans-serif;font-size:0.95rem">Histórico</h3>
+        <div id="notify-log"></div>
+      </article>
+    </section>
   </div>
   </main>
   </div>
@@ -998,6 +1118,40 @@
     </div>
   </div>
 
+  <div class="modal" id="renewal-modal" aria-hidden="true">
+    <div class="backdrop" data-close="renewal"></div>
+    <div class="dialog dialog--wide" role="dialog" aria-modal="true">
+      <button class="close-x" type="button" data-close="renewal" aria-label="Fechar">&times;</button>
+      <h2 id="renew-modal-title">Novo vencimento</h2>
+      <form id="renew-form" novalidate>
+        <input type="hidden" id="renew-id" />
+        <div class="field-grid">
+          <div class="field"><label for="renew-client">Cliente</label><select id="renew-client" required></select></div>
+          <div class="field">
+            <label for="renew-type">Tipo</label>
+            <select id="renew-type" required>
+              <option value="dominio">Domínio</option>
+              <option value="hospedagem">Hospedagem</option>
+              <option value="ssl">Certificado SSL</option>
+              <option value="contrato">Contrato</option>
+              <option value="licenca">Licença</option>
+              <option value="manutencao">Manutenção</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+          <div class="field"><label for="renew-name">Nome do serviço</label><input id="renew-name" type="text" maxlength="160" required /></div>
+          <div class="field"><label for="renew-ident">Domínio ou identificação</label><input id="renew-ident" type="text" maxlength="200" /></div>
+          <div class="field"><label for="renew-date">Data de vencimento</label><input id="renew-date" type="date" required /></div>
+          <div class="field field--full"><label for="renew-notes">Observações</label><textarea id="renew-notes"></textarea></div>
+        </div>
+        <p class="filter-label">Lembretes no Google Agenda</p>
+        <div class="remind-grid" id="renew-reminds"></div>
+        <p class="form-error" id="renew-error"></p>
+        <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close="renewal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal" id="finance-modal" aria-hidden="true">
     <div class="backdrop" data-close="finance"></div>
     <div class="dialog" role="dialog" aria-modal="true">
@@ -1020,6 +1174,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>
   <script src="/js/theme.js"></script>
   <script src="/js/auth.js"></script>
+  <script src="/js/crm-renewals.js"></script>
   <script src="/js/crm-app.js"></script>
 </body>
 </html>
