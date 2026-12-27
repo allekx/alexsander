@@ -236,9 +236,9 @@
       var hashParams = parseHashParams();
       if (hashParams.error) {
         if (hashParams.error_code === 'otp_expired') {
-          showError('Este link expirou. Solicite um novo em Esqueci minha senha.');
+          showError('Link expirado.');
         } else {
-          showError('Não foi possível usar este link. Tente novamente.');
+          showError('Link inválido.');
         }
         if (window.history && window.history.replaceState) {
           window.history.replaceState(null, '', window.location.pathname + window.location.search);

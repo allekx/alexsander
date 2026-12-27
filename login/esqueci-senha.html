@@ -146,7 +146,7 @@
         <span>Identidade <em>Web</em></span>
       </div>
       <h1>Esqueci minha senha</h1>
-      <p class="lead">Informe o e-mail do seu acesso ao CRM. Se estiver cadastrado, enviaremos um link para criar uma nova senha.</p>
+      <p class="lead">Enviaremos um link para o seu e-mail.</p>
       <div class="field" id="email-field">
         <label for="email">E-mail</label>
         <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required />
@@ -154,7 +154,7 @@
       <p class="error" id="recover-error" role="alert"></p>
       <p class="success" id="recover-success" role="status"></p>
       <button type="submit" id="recover-submit">Enviar link</button>
-      <a class="back-link" href="/login/">Voltar para entrar</a>
+      <a class="back-link" href="/login/">Voltar</a>
     </form>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>
@@ -195,7 +195,7 @@
 
         var email = (emailEl.value || '').replace(/^\s+|\s+$/g, '');
         if (!email || email.indexOf('@') === -1) {
-          showError('Informe um e-mail válido.');
+          showError('E-mail inválido.');
           emailEl.focus();
           return;
         }
@@ -208,7 +208,7 @@
 
         IWAuth.resetPasswordForEmail(email).then(function (result) {
           if (result.error) {
-            showError('Não foi possível enviar agora. Tente de novo em instantes.');
+            showError('Não foi possível enviar.');
             submitEl.disabled = false;
             submitEl.textContent = 'Enviar link';
             sending = false;
@@ -216,12 +216,9 @@
           }
           emailField.classList.add('is-hidden');
           submitEl.classList.add('is-hidden');
-          showSuccess(
-            'Pronto. Se esse e-mail estiver cadastrado, você receberá o link em poucos minutos. ' +
-            'Abra o e-mail e conclua a troca de senha na tela que abrir. Verifique também a caixa de spam.'
-          );
+          showSuccess('E-mail enviado. Confira sua caixa de entrada.');
         }).catch(function () {
-          showError('Serviço indisponível. Confira a conexão ou tente mais tarde.');
+          showError('Serviço indisponível.');
           submitEl.disabled = false;
           submitEl.textContent = 'Enviar link';
           sending = false;
