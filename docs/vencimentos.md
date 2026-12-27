@@ -26,9 +26,7 @@ Opcionais, só quando for autorizar WhatsApp Cloud API oficial:
 
 - `WHATSAPP_CLOUD_TOKEN`
 - `WHATSAPP_CLOUD_PHONE_ID`
-- `CRON_SECRET` (protege o retry diário)
-
-Sem essas do WhatsApp, o envio **permanece desligado**. Os lembretes do Google Agenda seguem funcionando.
+Sem essas do WhatsApp, o envio **permanece desligado**. Os lembretes do Google Agenda seguem funcionando. Tentativas de sync pendentes rodam ao abrir o CRM.
 
 ## Testar
 
