@@ -21,7 +21,8 @@
     gcalEmail: '',
     renewals: [],
     notifySettings: null,
-    notifyLog: []
+    notifyLog: [],
+    financeSetupError: ''
   };
 
   var els = {};
@@ -557,7 +558,16 @@
         '<button type="button" class="link-btn danger" data-delete-finance="' + escapeHtml(b.id) + '">Excluir</button></td>' +
         '</tr>';
     }).join('');
-    els.financeEmpty.hidden = !!state.billing.length;
+    if (els.financeSetupHint) {
+      if (state.financeSetupError) {
+        els.financeSetupHint.textContent = state.financeSetupError;
+        els.financeSetupHint.hidden = false;
+      } else {
+        els.financeSetupHint.hidden = true;
+        els.financeSetupHint.textContent = '';
+      }
+    }
+    els.financeEmpty.hidden = !!state.billing.length || !!state.financeSetupError;
   }
 
   function render() {
@@ -576,7 +586,16 @@
     return Promise.all([
       api('/api/crm', 'GET').then(function (r) { return r && r.ok ? r.json() : []; }),
       api('/api/clients', 'GET').then(function (r) { return r && r.ok ? r.json() : []; }),
-      api('/api/finance', 'GET').then(function (r) { return r && r.ok ? r.json() : []; }),
+      api('/api/finance', 'GET').then(function (r) {
+        if (!r || !r.ok) {
+          return (r ? r.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (body) {
+            state.financeSetupError = (body && body.error) || '';
+            return [];
+          });
+        }
+        state.financeSetupError = '';
+        return r.json();
+      }),
       api('/api/renewals', 'GET').then(function (r) { return r && r.ok ? r.json() : []; }),
       api('/api/notify-settings', 'GET').then(function (r) { return r && r.ok ? r.json() : {}; })
     ]).then(function (data) {
@@ -968,6 +987,7 @@
     els.clientsNone = document.getElementById('clients-none');
     els.financeBody = document.getElementById('finance-body');
     els.financeEmpty = document.getElementById('finance-empty');
+    els.financeSetupHint = document.getElementById('finance-setup-hint');
     els.globalLoading = document.getElementById('global-loading');
     els.globalError = document.getElementById('global-error');
     els.countLeads = document.getElementById('count-leads');

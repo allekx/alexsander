@@ -47,6 +47,20 @@ function validateDate(value) {
   return value;
 }
 
+function missingTable(text) {
+  return /does not exist|PGRST205|Could not find the table/i.test(String(text || ''));
+}
+
+function dbSetupError(detail) {
+  if (missingTable(detail)) {
+    return 'Módulo financeiro não está no banco. No Supabase SQL Editor, rode docs/supabase-crm-funnel-clients.sql ou docs/supabase-service-renewals.sql.';
+  }
+  if (/23503|foreign key/i.test(String(detail || ''))) {
+    return 'Cliente não encontrado. Atualize a página e tente de novo.';
+  }
+  return 'Não foi possível concluir a operação.';
+}
+
 module.exports = async function handler(req, res) {
   var ctx = await auth.requireCrmAuth(req, res);
   if (!ctx) return;
@@ -65,8 +79,9 @@ module.exports = async function handler(req, res) {
         headers: auth.serviceHeaders(ctx.serviceKey)
       });
       if (!listRes.ok) {
-        console.error('finance api: list failed', listRes.status, await listRes.text());
-        auth.sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
+        var listDetail = await listRes.text();
+        console.error('finance api: list failed', listRes.status, listDetail);
+        auth.sendJson(res, missingTable(listDetail) ? 503 : 500, { error: dbSetupError(listDetail) });
         return;
       }
       var rows = await listRes.json();
@@ -110,8 +125,9 @@ module.exports = async function handler(req, res) {
         })
       });
       if (!createRes.ok) {
-        console.error('finance api: insert failed', createRes.status, await createRes.text());
-        auth.sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
+        var createDetail = await createRes.text();
+        console.error('finance api: insert failed', createRes.status, createDetail);
+        auth.sendJson(res, missingTable(createDetail) ? 503 : 500, { error: dbSetupError(createDetail) });
         return;
       }
       var created = await createRes.json();
