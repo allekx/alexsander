@@ -1,5 +1,19 @@
 -- Execute no SQL Editor do Supabase (uma vez).
 -- Módulo de vencimentos de serviços + preparação de notificações.
+-- Use o mesmo projeto da Vercel (SUPABASE_URL).
+
+create table if not exists public.clients (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  company text,
+  contact_phone text,
+  contact_email text,
+  domain text,
+  domain_expires_on date,
+  tools text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 
 create table if not exists public.service_renewals (
   id uuid primary key default gen_random_uuid(),
