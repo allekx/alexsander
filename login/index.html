@@ -113,6 +113,27 @@
     }
     button:hover { background: var(--accent-hover); }
     button:disabled { opacity: 0.7; cursor: wait; }
+    .link-btn {
+      display: inline-block;
+      margin-top: 0.85rem;
+      padding: 0;
+      width: auto;
+      height: auto;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: 600 0.88rem/1.4 Inter, system-ui, sans-serif;
+      cursor: pointer;
+      text-align: left;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .hint {
+      margin-top: 0.75rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .is-hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -122,17 +143,31 @@
         <img src="/assets/logo%20identidade%20web.png" alt="Identidade Web" width="36" height="36" />
         <span>Identidade <em>Web</em></span>
       </div>
-      <h1>Entrar</h1>
-      <div class="field">
-        <label for="email">E-mail</label>
-        <input id="email" name="email" type="email" inputmode="email" autocomplete="username" required />
+      <h1 id="login-title">Entrar</h1>
+      <div id="login-fields">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="username" required />
+        </div>
+        <div class="field" id="password-field">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+        </div>
       </div>
-      <div class="field">
-        <label for="password">Senha</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      <div id="reset-fields" class="is-hidden">
+        <div class="field">
+          <label for="new-password">Nova senha</label>
+          <input id="new-password" name="new-password" type="password" autocomplete="new-password" minlength="6" />
+        </div>
+        <div class="field">
+          <label for="new-password-confirm">Confirmar senha</label>
+          <input id="new-password-confirm" name="new-password-confirm" type="password" autocomplete="new-password" minlength="6" />
+        </div>
       </div>
       <p class="error" id="login-error" role="alert"></p>
+      <p class="hint is-hidden" id="login-hint" role="status"></p>
       <button type="submit" id="login-submit">Entrar</button>
+      <button type="button" class="link-btn" id="forgot-password">Esqueci a senha</button>
     </form>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>
@@ -140,11 +175,19 @@
   <script>
     (function () {
       var form = document.getElementById('login-form');
+      var titleEl = document.getElementById('login-title');
+      var loginFields = document.getElementById('login-fields');
+      var resetFields = document.getElementById('reset-fields');
       var emailEl = document.getElementById('email');
       var passwordEl = document.getElementById('password');
+      var newPasswordEl = document.getElementById('new-password');
+      var confirmPasswordEl = document.getElementById('new-password-confirm');
       var errorEl = document.getElementById('login-error');
+      var hintEl = document.getElementById('login-hint');
       var submitEl = document.getElementById('login-submit');
+      var forgotEl = document.getElementById('forgot-password');
       var sending = false;
+      var mode = 'login';
 
       function showError(message) {
         errorEl.textContent = message;
@@ -156,13 +199,131 @@
         errorEl.classList.remove('is-shown');
       }
 
+      function showHint(message) {
+        hintEl.textContent = message;
+        hintEl.classList.remove('is-hidden');
+      }
+
+      function hideHint() {
+        hintEl.textContent = '';
+        hintEl.classList.add('is-hidden');
+      }
+
+      function setMode(next) {
+        mode = next;
+        hideError();
+        hideHint();
+        if (mode === 'reset') {
+          titleEl.textContent = 'Nova senha';
+          loginFields.classList.add('is-hidden');
+          resetFields.classList.remove('is-hidden');
+          forgotEl.classList.add('is-hidden');
+          submitEl.textContent = 'Salvar senha';
+          return;
+        }
+        titleEl.textContent = 'Entrar';
+        loginFields.classList.remove('is-hidden');
+        resetFields.classList.add('is-hidden');
+        forgotEl.classList.remove('is-hidden');
+        submitEl.textContent = 'Entrar';
+      }
+
+      function parseHashParams() {
+        var raw = (window.location.hash || '').replace(/^#/, '');
+        if (!raw) return {};
+        var out = {};
+        raw.split('&').forEach(function (part) {
+          var kv = part.split('=');
+          if (kv[0]) out[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
+        });
+        return out;
+      }
+
+      var hashParams = parseHashParams();
+      if (hashParams.error) {
+        if (hashParams.error_code === 'otp_expired') {
+          showError('Este link expirou. Peça um novo e-mail de recuperação.');
+        } else {
+          showError('Não foi possível usar este link. Tente novamente.');
+        }
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }
+
+      if (hashParams.type === 'recovery') {
+        setMode('reset');
+      }
+
       IWAuth.getSession().then(function (session) {
-        if (session) window.location.replace('/crm/');
+        if (session && mode !== 'reset') window.location.replace('/crm/');
       }).catch(function () {});
+
+      IWAuth.onAuthStateChange(function (event) {
+        if (event === 'PASSWORD_RECOVERY') setMode('reset');
+      }).catch(function () {});
+
+      forgotEl.addEventListener('click', function () {
+        var email = (emailEl.value || '').replace(/^\s+|\s+$/g, '');
+        if (!email) {
+          showError('Informe o e-mail para enviar o link.');
+          emailEl.focus();
+          return;
+        }
+        hideError();
+        forgotEl.disabled = true;
+        forgotEl.textContent = 'Enviando...';
+        IWAuth.resetPasswordForEmail(email).then(function (result) {
+          if (result.error) {
+            showError('Não foi possível enviar o e-mail. Tente de novo.');
+          } else {
+            showHint('Se esse e-mail estiver cadastrado, você receberá o link para redefinir a senha.');
+          }
+          forgotEl.disabled = false;
+          forgotEl.textContent = 'Esqueci a senha';
+        }).catch(function () {
+          showError('Configuração indisponível. Tente mais tarde.');
+          forgotEl.disabled = false;
+          forgotEl.textContent = 'Esqueci a senha';
+        });
+      });
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (sending) return;
+
+        if (mode === 'reset') {
+          var p1 = newPasswordEl.value || '';
+          var p2 = confirmPasswordEl.value || '';
+          if (p1.length < 6) {
+            showError('Use pelo menos 6 caracteres na nova senha.');
+            return;
+          }
+          if (p1 !== p2) {
+            showError('As senhas não conferem.');
+            return;
+          }
+          sending = true;
+          hideError();
+          submitEl.disabled = true;
+          submitEl.textContent = 'Salvando...';
+          IWAuth.updatePassword(p1).then(function (result) {
+            if (result.error) {
+              showError('Não foi possível salvar. Solicite um novo link.');
+              sending = false;
+              submitEl.disabled = false;
+              submitEl.textContent = 'Salvar senha';
+              return;
+            }
+            window.location.replace('/crm/');
+          }).catch(function () {
+            showError('Não foi possível salvar a senha.');
+            sending = false;
+            submitEl.disabled = false;
+            submitEl.textContent = 'Salvar senha';
+          });
+          return;
+        }
 
         var email = (emailEl.value || '').replace(/^\s+|\s+$/g, '');
         var password = passwordEl.value || '';

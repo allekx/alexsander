@@ -1,5 +1,19 @@
 (function (window) {
   var clientPromise = null;
+  var PRODUCTION_ORIGIN = 'https://www.identidadeweb.com';
+
+  function authRedirectUrl(path) {
+    var p = path || '/login/';
+    if (p.charAt(0) !== '/') p = '/' + p;
+    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+      var host = window.location.hostname;
+      if (host === 'www.identidadeweb.com' || host === 'identidadeweb.com') {
+        return PRODUCTION_ORIGIN + p;
+      }
+      return window.location.origin + p;
+    }
+    return PRODUCTION_ORIGIN + p;
+  }
 
   function loadConfig() {
     return fetch('/api/public-config', {
@@ -27,7 +41,7 @@
         auth: {
           persistSession: true,
           autoRefreshToken: true,
-          detectSessionInUrl: false,
+          detectSessionInUrl: true,
           storage: window.localStorage
         }
       });
@@ -77,11 +91,35 @@
     });
   }
 
+  function resetPasswordForEmail(email) {
+    return getClient().then(function (client) {
+      return client.auth.resetPasswordForEmail(email, {
+        redirectTo: authRedirectUrl('/login/')
+      });
+    });
+  }
+
+  function updatePassword(newPassword) {
+    return getClient().then(function (client) {
+      return client.auth.updateUser({ password: newPassword });
+    });
+  }
+
+  function onAuthStateChange(callback) {
+    return getClient().then(function (client) {
+      return client.auth.onAuthStateChange(callback);
+    });
+  }
+
   window.IWAuth = {
     getClient: getClient,
     getSession: getSession,
     requireAuth: requireAuth,
     signIn: signIn,
-    signOut: signOut
+    signOut: signOut,
+    resetPasswordForEmail: resetPasswordForEmail,
+    updatePassword: updatePassword,
+    onAuthStateChange: onAuthStateChange,
+    authRedirectUrl: authRedirectUrl
   };
 })(window);

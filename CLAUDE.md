@@ -4,7 +4,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 
 ### Produção (estado atual)
 
-- **Deploy:** fases 1–9 + melhorias da home (serviços ver mais, diferenciais, formulário de contato, logo WebP) quando publicadas no GitHub Pages.
+- **Deploy estático (GitHub Pages):** fases 1–9 + home (serviços ver mais, diferenciais, `#contato`, logo WebP). **Deploy API (Vercel):** `api/*` + env Supabase, alinhado ao mesmo domínio público.
 - **Verificado em produção:** `robots.txt`, `sitemap.xml` (24 URLs), `llms.txt`, WebP (portfólio, Bob, hero, logo no header).
 - **Google Search Console:** propriedade conectada; sitemap `sitemap.xml` enviado.
 - **Sitemap público:** `https://www.identidadeweb.com/sitemap.xml`
@@ -17,10 +17,25 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - **Stack:** HTML5 + CSS3 + JavaScript puro. **Sem build no site** (raiz sem `package.json`). Ferramentas pontuais opcionais em `scripts/` (ex.: `phase9-validate.mjs`).
   - `index.html` e `bio/index.html`: CSS e JS **embutidos**.
   - Cases (`projetos/`), serviços (`servicos/`) e artigos (`conteudos/`): CSS e JS **compartilhados** (`projetos/case.css` + `projetos/case.js`).
-- **Deploy:** GitHub Pages (arquivo `CNAME` → `www.identidadeweb.com`).
-- **API de contatos (Bob):** `api/contact.js` (serverless, ex.: Vercel) + Supabase. **Não roda no GitHub Pages estático**; o Bob faz `POST /api/contact` na mesma origem quando a API está publicada.
 - **Fontes:** Google Fonts, **Inter** (corpo) + **Sora** (títulos).
 - **Sem imagens de background na seção de logos** (decisão deliberada).
+- **Oferta padrão:** site profissional **sempre com link na bio** no mesmo pacote (formulário usa `estrutura-web`; slugs legados `site-institucional` / `link-bio` ainda aceitos na API).
+
+### Infraestrutura (não é só GitHub + Vercel)
+
+| Papel | Serviço | O que hospeda |
+|--------|---------|----------------|
+| Código | **GitHub** | Repositório; push dispara deploy do site estático |
+| Site público | **GitHub Pages** | HTML/CSS/JS (`CNAME` → `www.identidadeweb.com`) |
+| API `/api/*` | **Vercel** (serverless) | `api/contact.js`, `api/crm.js`, `api/public-config.js` |
+| Dados + login CRM | **Supabase** | Tabela `contacts`; Auth para `login/` e `crm/` |
+| DNS | Registrador do domínio | `www` → Pages; apex → redirect `www` (308) |
+
+- **GitHub Pages não executa** a pasta `api/`. Bob, formulário `#contato` e CRM dependem de `POST`/`GET` em **`https://www.identidadeweb.com/api/...`** (ou origem configurada) apontando para a Vercel no mesmo host ou proxy equivalente.
+- No repo **não há** `vercel.json`; os handlers seguem o formato Vercel (`module.exports = async function handler(req, res)`).
+- **Variáveis na Vercel:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (contact + crm), `SUPABASE_ANON_KEY` (`public-config` para o login no browser).
+- Migração SQL (uma vez): `docs/supabase-contacts-lead-fields.sql`. O arquivo `docs/supabase-contacts-message.sql` só adiciona `message` (incluído no script principal).
+- **Auth (login/CRM):** Site URL e Redirect URLs no Supabase devem apontar para produção (`https://www.identidadeweb.com/login/`), não `localhost`. Ver `docs/supabase-auth-urls.md`.
 
 ### Estrutura de arquivos
 
@@ -31,7 +46,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── conteudos/                    ← Hub + 8 artigos
 ├── projetos/                     ← Cases + case.css + case.js
 ├── assets/                       ← PNG originais + `.webp` (logo, portfólio, Bob, hero)
-├── api/                          ← contact.js (Bob/Supabase), crm.js
+├── api/                          ← contact.js, crm.js, public-config.js (Vercel)
 ├── js/auth.js                    ← login/CRM
 ├── login/index.html              ← noindex, nofollow
 ├── crm/index.html                ← noindex, nofollow
@@ -42,6 +57,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── .gitignore
 ├── scripts/                      ← validação opcional
 ├── docs/supabase-contacts-lead-fields.sql
+├── docs/supabase-auth-urls.md
 └── prints/                       ← uso interno, fora do sitemap
 ```
 
@@ -74,13 +90,22 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - `#oferta`: 4 soluções (valores no guia; não alterar sem pedido).
 - Cases: Shekinah, Celus, Loja LM. Sem depoimentos fictícios na home.
 
-### Formulário de contato (`#contato`)
-- Card `.contact-form-panel` com `#site-contact-form`: nome, WhatsApp (11 dígitos), mensagem opcional.
-- Envio: `POST /api/contact` com `{ name, phone, source: 'Site', company?, project_interest, hosting_needs, message? }` → Supabase `contacts`.
-- Layout em duas colunas (intro + briefing); campos: empresa, interesse, domínio/hospedagem (chips).
-- Origens no CRM: **Bob**, **Site**, **Manual**.
-- Honeypot `#site-contact-company` (anti-spam simples). WhatsApp continua como CTA acima do formulário.
-- **Supabase:** rodar uma vez `docs/supabase-contacts-lead-fields.sql` (`message`, `company`, `project_interest`, `hosting_needs`).
+### Seção de contato (`#contato`)
+- Classe `.contact-section`: grid **intro** (copy + bullets + CTA WhatsApp) + **formulário** (`.contact-form-panel`).
+- Copy atual da intro (editável no HTML): kicker «Contato», título «Me conta o que você precisa», lead «Criamos sua identidade na web sem complicação.»
+
+### Formulário do site (`#site-contact-form`)
+- Título do card: «Ou deixe seus dados aqui». Form enxuto: **nome**, **WhatsApp** (11 dígitos, máscara), **empresa** (opcional), **projeto** (select), **domínio e hospedagem** (select).
+- Valores `project_interest`: `estrutura-web` (Site + link na bio), `loja-online`, `sob-medida`, `outros`.
+- Valores `hosting_needs`: `preciso`, `ja-tenho`, `nao-sei`.
+- Envio: `POST /api/contact` com `{ name, phone, source: 'Site', company?, project_interest, hosting_needs }` → Supabase `contacts`.
+- Campo `message` existe na API/CRM, mas **não** está no formulário da home (pode voltar depois).
+- Honeypot `#site-contact-hp` (`name="website"`). CTA WhatsApp na coluna esquerda.
+- **Zoho removido**; não reintroduzir iframe.
+
+### CRM (`crm/index.html` + `api/crm.js`)
+- Lista contatos com **Empresa**, **Briefing** (interesse + hospedagem + mensagem se houver). Badges: **Bob**, **Site**, **Manual**.
+- Auth: `js/auth.js` → `GET /api/public-config` → Supabase Auth no cliente; rotas CRM exigem Bearer JWT.
 
 ### SEO técnico (raiz)
 - **`robots.txt`:** busca e bots de resposta/citação (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `Perplexity*`, `Claude*`) com `Allow: /`. **`Disallow: /api/`**. Bots de **treinamento** com `Disallow: /`: `GPTBot`, `Google-Extended`, `CCBot`, `anthropic-ai`, `Bytespider`.
@@ -128,6 +153,7 @@ Passos manuais (não há arquivo no repo):
 | Bob | Visual + captura; API Supabase quando hospedada |
 | `robots.txt` | Treino bloqueado; busca e IA-on-demand liberados |
 | Formulário `#contato` | Integrado ao CRM via `/api/contact` (origem Site) |
+| Infra | Pages (estático) + Vercel (`api/`) + Supabase (dados/auth) |
 
 ---
 
@@ -138,7 +164,7 @@ Passos manuais (não há arquivo no repo):
 - [ ] Rodar `docs/supabase-contacts-lead-fields.sql` no Supabase (colunas do briefing).
 - [x] Política de bots de treinamento no `robots.txt`.
 - [x] Documentação Bing (checklist acima).
-- [ ] Confirmar em produção: API `/api/contact` (Vercel ou equivalente) + variáveis `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+- [ ] Confirmar em produção: Vercel com `/api/contact`, `/api/crm`, `/api/public-config` no domínio `www` + env `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`.
 - [ ] Publicar commit com estas alterações se ainda não estiverem no ar.
 - [ ] Monitorar indexação no GSC (`servicos/`, `conteudos/`).
 - [ ] Favicon ainda aponta para PNG grande (opcional: export 32×32 dedicado).
@@ -155,3 +181,4 @@ Passos manuais (não há arquivo no repo):
 - **Não redesenhar o index** ao mexer em cases/serviços/conteúdos, exceto ajustes pontuais nas seções documentadas.
 - **Commit:** o usuário comita. Mensagens em pt-BR.
 - **Validação:** `node scripts/phase9-validate.mjs`
+- **API:** alterações em `api/` exigem deploy na **Vercel**; alterações em HTML na **GitHub Pages**. Testar formulário/Bob/CRM só com os dois no ar e SQL do Supabase aplicado.
