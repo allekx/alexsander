@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0A2540" />
+  <title>Recuperar senha | Identidade Web</title>
+  <link rel="icon" type="image/png" href="/assets/logo%20identidade%20web.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0A2540;
+      --accent: #3B82F6;
+      --accent-hover: #2563EB;
+      --white: #FFFFFF;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --bg: #F8FAFC;
+      --error: #B42318;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--navy);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: var(--accent);
+    }
+    .wrap {
+      min-height: calc(100vh - 3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 2.25rem 1.75rem 1.85rem;
+      box-shadow: 0 12px 32px rgba(10, 37, 64, 0.05);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+    }
+    .brand img { height: 36px; width: auto; display: block; }
+    .brand span {
+      font-family: Sora, sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+    }
+    .brand span em { font-style: normal; color: var(--accent); }
+    h1 {
+      font-family: Sora, sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+    .lead {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 1.35rem;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+    .field { margin-bottom: 0.95rem; }
+    input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 0.9rem;
+      font: 400 16px/1.4 Inter, system-ui, sans-serif;
+      color: var(--navy);
+      background: var(--white);
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+    .error {
+      display: none;
+      margin: 0 0 1rem;
+      color: var(--error);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .error.is-shown { display: block; }
+    .success {
+      display: none;
+      margin: 0 0 1rem;
+      color: var(--navy);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .success.is-shown { display: block; }
+    button[type="submit"] {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--white);
+      font: 600 0.95rem/1 Inter, system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background: var(--accent-hover); }
+    button[type="submit"]:disabled { opacity: 0.7; cursor: wait; }
+    .back-link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: var(--accent);
+      font: 600 0.88rem/1.4 Inter, system-ui, sans-serif;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <form class="card" id="recover-form" novalidate>
+      <div class="brand">
+        <img src="/assets/logo%20identidade%20web.png" alt="Identidade Web" width="36" height="36" />
+        <span>Identidade <em>Web</em></span>
+      </div>
+      <h1>Esqueci minha senha</h1>
+      <p class="lead">Informe o e-mail do seu acesso ao CRM. Se estiver cadastrado, enviaremos um link para criar uma nova senha.</p>
+      <div class="field" id="email-field">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required />
+      </div>
+      <p class="error" id="recover-error" role="alert"></p>
+      <p class="success" id="recover-success" role="status"></p>
+      <button type="submit" id="recover-submit">Enviar link</button>
+      <a class="back-link" href="/login/">Voltar para entrar</a>
+    </form>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('recover-form');
+      var emailEl = document.getElementById('email');
+      var errorEl = document.getElementById('recover-error');
+      var successEl = document.getElementById('recover-success');
+      var submitEl = document.getElementById('recover-submit');
+      var emailField = document.getElementById('email-field');
+      var sending = false;
+
+      var params = new URLSearchParams(window.location.search);
+      var prefill = params.get('email');
+      if (prefill) emailEl.value = prefill;
+
+      function showError(message) {
+        errorEl.textContent = message;
+        errorEl.classList.add('is-shown');
+        successEl.classList.remove('is-shown');
+      }
+
+      function showSuccess(message) {
+        successEl.textContent = message;
+        successEl.classList.add('is-shown');
+        errorEl.classList.remove('is-shown');
+      }
+
+      IWAuth.getSession().then(function (session) {
+        if (session) window.location.replace('/crm/');
+      }).catch(function () {});
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (sending) return;
+
+        var email = (emailEl.value || '').replace(/^\s+|\s+$/g, '');
+        if (!email || email.indexOf('@') === -1) {
+          showError('Informe um e-mail válido.');
+          emailEl.focus();
+          return;
+        }
+
+        sending = true;
+        errorEl.classList.remove('is-shown');
+        successEl.classList.remove('is-shown');
+        submitEl.disabled = true;
+        submitEl.textContent = 'Enviando...';
+
+        IWAuth.resetPasswordForEmail(email).then(function (result) {
+          if (result.error) {
+            showError('Não foi possível enviar agora. Tente de novo em instantes.');
+            submitEl.disabled = false;
+            submitEl.textContent = 'Enviar link';
+            sending = false;
+            return;
+          }
+          emailField.classList.add('is-hidden');
+          submitEl.classList.add('is-hidden');
+          showSuccess(
+            'Pronto. Se esse e-mail estiver cadastrado, você receberá o link em poucos minutos. ' +
+            'Abra o e-mail e conclua a troca de senha na tela que abrir. Verifique também a caixa de spam.'
+          );
+        }).catch(function () {
+          showError('Serviço indisponível. Confira a conexão ou tente mais tarde.');
+          submitEl.disabled = false;
+          submitEl.textContent = 'Enviar link';
+          sending = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

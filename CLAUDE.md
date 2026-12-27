@@ -48,7 +48,8 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── assets/                       ← PNG originais + `.webp` (logo, portfólio, Bob, hero)
 ├── api/                          ← contact.js, crm.js, public-config.js (Vercel)
 ├── js/auth.js                    ← login/CRM
-├── login/index.html              ← noindex, nofollow
+├── login/index.html              ← entrar + nova senha (link do e-mail)
+├── login/esqueci-senha.html      ← recuperação por e-mail
 ├── crm/index.html                ← noindex, nofollow
 ├── robots.txt
 ├── sitemap.xml                   ← 24 URLs indexáveis

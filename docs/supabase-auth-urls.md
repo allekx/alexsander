@@ -20,9 +20,11 @@ Depois disso, **envie um novo** e-mail de recuperação. Links antigos expiram (
 
 Esse fluxo usa principalmente o **Site URL**. Por isso o passo acima é necessário; o código do site não controla esse envio.
 
-## E-mail pelo formulário «Esqueci a senha» em `/login/`
+## E-mail pela tela `/login/esqueci-senha.html`
 
-O app chama `resetPasswordForEmail` com `redirectTo` explícito para `https://www.identidadeweb.com/login/` (produção). A URL ainda precisa estar na lista **Redirect URLs**.
+O app chama `resetPasswordForEmail` com `redirectTo` para `https://www.identidadeweb.com/login/` (onde o usuário define a nova senha após clicar no link). A URL precisa estar na lista **Redirect URLs**.
+
+Na página de entrada (`/login/`), o link **Esqueci minha senha** abre essa tela.
 
 ## Templates de e-mail (opcional)
 
