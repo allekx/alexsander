@@ -768,22 +768,17 @@
         tools: els.clientTools.value
       };
       if (id) payload.id = id;
+      payload.sync_google = !!(els.clientGcal && els.clientGcal.checked);
       state.sending = true;
-      var addToGcal = !!(els.clientGcal && els.clientGcal.checked && payload.domain_expires_on);
       api('/api/clients', id ? 'PATCH' : 'POST', payload).then(function (res) {
         if (!res || !res.ok) throw new Error('fail');
         return res.json().then(function (created) {
           setModal(els.clientModal, false);
-          var clientId = id || (created && created.id);
-          if (addToGcal && clientId) {
-            return api('/api/renewals', 'POST', {
-              client_id: clientId,
-              service_name: 'Domínio',
-              service_type: 'dominio',
-              identifier: payload.domain,
-              expires_on: payload.domain_expires_on,
-              remind_days: [30, 15, 7, 1, 0]
-            }).then(function () { return loadAll(); });
+          var dr = created && created.domain_renewal;
+          if (dr && dr.sync_error && dr.sync_status !== 'synced') {
+            window.alert(dr.sync_error);
+          } else if (dr && dr.sync_status === 'synced') {
+            window.alert('Cliente salvo. O vencimento do domínio foi enviado ao Google Agenda.');
           }
           return loadAll();
         });
@@ -884,7 +879,7 @@
         els.clientDomain.value = c.domain;
         els.clientDomainExp.value = c.domain_expires_on || '';
         els.clientTools.value = c.tools;
-        if (els.clientGcal) els.clientGcal.checked = false;
+        if (els.clientGcal) els.clientGcal.checked = !!c.domain_expires_on;
         els.clientModalTitle.textContent = 'Editar cliente';
         setNotifOpen(false);
         setModule('clients');

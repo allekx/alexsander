@@ -33,11 +33,11 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 | DNS | Registrador do domínio | `www` → Vercel/Pages; apex → redirect `www` (308) |
 
 - Bob, formulário `#contato` e CRM usam **`https://www.identidadeweb.com/api/...`**.
-- **Hobby: no máximo 12 serverless functions.** Cada `.js` dentro de `api/` conta. Helpers ficam em `lib/`, nunca em `api/lib/`. Sem isso o deploy falha em ~3s em «Deploying outputs».
+- **Hobby: no máximo 12 serverless functions.** Cada `.js` dentro de `api/` conta (hoje: 10). Helpers ficam em `lib/`, nunca em `api/lib/`. Sem isso o deploy falha em ~3s em «Deploying outputs».
 - **Não usar `vercel.json` com crons** neste plano. Retry de sync de vencimentos roda ao abrir o CRM (`GET /api/renewals`).
 - Handlers: `module.exports = async function handler(req, res)`.
 - **Variáveis na Vercel:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Opcional: `GOOGLE_REDIRECT_URI` (padrão `https://www.identidadeweb.com/api/google/calendar/callback`), `PUBLIC_SITE_URL`, `GOOGLE_STATE_SECRET`. WhatsApp Cloud (desligado até configurar): `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_CLOUD_PHONE_ID`.
-- SQL (uma vez, mesmo projeto da `SUPABASE_URL`): `docs/supabase-contacts-lead-fields.sql`, `docs/supabase-crm-funnel-clients.sql`, `docs/supabase-google-calendar.sql`, `docs/supabase-service-renewals.sql`.
+- SQL (uma vez, mesmo projeto da `SUPABASE_URL`): `docs/supabase-contacts-lead-fields.sql`, `docs/supabase-crm-funnel-clients.sql` (funil + `clients` + **`client_billing`**), `docs/supabase-google-calendar.sql`, `docs/supabase-service-renewals.sql` (inclui `client_billing` se só rodou vencimentos antes). Atalho só financeiro: `docs/supabase-client-billing.sql`.
 - **Auth (login/CRM):** Site URL e Redirect URLs no Supabase: `https://www.identidadeweb.com/login/`. Ver `docs/supabase-auth-urls.md`.
 - **Google Agenda:** URL de callback **exata** no Cloud Console: `https://www.identidadeweb.com/api/google/calendar/callback`. App em teste: adicionar o e-mail em Audience → usuários de teste. Guia: `docs/google-calendar-oauth.md`. Token de teste do Google pode expirar em ~7 dias.
 
@@ -68,6 +68,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── scripts/                      ← phase9-validate.mjs, renewals-logic.test.mjs
 ├── docs/supabase-contacts-lead-fields.sql
 ├── docs/supabase-crm-funnel-clients.sql
+├── docs/supabase-client-billing.sql   ← só tabela financeiro (se CRM já tem clients)
 ├── docs/supabase-google-calendar.sql
 ├── docs/supabase-service-renewals.sql
 ├── docs/supabase-auth-urls.md
@@ -122,13 +123,13 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - Acesso: `/login/` → `/crm/`. **Menu:** Dashboard, Funil, Clientes, Financeiro, **Vencimentos**.
 - **Funil:** leads em colunas por etapa; **origem** Site/Bob/Manual nos filtros (chips).
 - **Clientes:** `/api/clients` (nome, empresa, contato, domínio, validade, ferramentas).
-- **Financeiro:** `/api/finance` (cliente, mensal/anual, valor, data de pagamento).
+- **Financeiro:** `/api/finance` → Supabase `client_billing` (cliente, ciclo `mensal`/`anual`, valor, `payment_date`). Formulário: campo **Valor (R$)** com máscara estilo banco (só dígitos; centavos → reais; envio numérico à API). Se a tabela não existir no Supabase, API retorna 503 com instrução de SQL e o painel mostra `#finance-setup-hint`.
 - **Vencimentos:** `/api/renewals` (vários serviços por cliente: domínio, hospedagem, SSL, contrato, licença, manutenção, outros). Sync automático com Google Agenda (criar, atualizar, cancelar, renovar). Lembretes 15/7/1/0 no evento; 30 dias em evento auxiliar. Front: `js/crm-renewals.js`.
 - **Modo escuro:** interruptor sol/lua; `localStorage` `iw-theme`; `js/theme.js`.
 - **Sino:** avisos de serviços a vencer (30 dias). Conectar Agenda: `/api/google/calendar/connect` → callback `/api/google/calendar/callback`.
 - **Notificações WhatsApp:** UI em Vencimentos (`/api/notify-settings`). Provedor oficial desligado até `WHATSAPP_CLOUD_*`. Sem libs de WhatsApp Web/QR.
 - Leads: `/api/crm`. Formulário da home → `POST /api/contact`, `source: Site`.
-- SQL: `docs/supabase-crm-funnel-clients.sql`, `docs/supabase-contacts-lead-fields.sql`, `docs/supabase-google-calendar.sql`, `docs/supabase-service-renewals.sql`.
+- SQL (ordem sugerida): `supabase-contacts-lead-fields.sql` → `supabase-crm-funnel-clients.sql` (obrigatório para **financeiro**) → `supabase-google-calendar.sql` → `supabase-service-renewals.sql`. Quem rodou só vencimentos sem funil completo: `supabase-client-billing.sql` ou trecho `client_billing` no CRM SQL.
 - Front: `js/crm-app.js` + `js/crm-renewals.js`. Auth: JWT + `js/auth.js`.
 
 ### SEO técnico (raiz)
@@ -180,6 +181,7 @@ Passos manuais (não há arquivo no repo):
 | Infra | Vercel (`www` + `api/`) + Supabase (dados/auth) + Google Agenda (OAuth) |
 | Vercel Hobby | Helpers em `lib/`; máx. 12 funções em `api/` |
 | WhatsApp no CRM | Só Cloud API oficial, se configurada; senão só Agenda |
+| Valor no financeiro | Máscara centavos→reais no front; `validateAmount` aceita número ou pt-BR na API |
 
 ---
 
@@ -192,6 +194,7 @@ Passos manuais (não há arquivo no repo):
 - [x] Módulo vencimentos no ar (`/api/renewals`).
 - [ ] Rodar `docs/supabase-contacts-lead-fields.sql` se as colunas do briefing ainda faltarem.
 - [ ] Rodar `docs/supabase-google-calendar.sql` e `docs/supabase-service-renewals.sql` no **mesmo** projeto `SUPABASE_URL` (se ainda não rodou).
+- [ ] Rodar `client_billing` no Supabase antes de usar Financeiro (`docs/supabase-crm-funnel-clients.sql` ou `docs/supabase-client-billing.sql`). Erro sem tabela: mensagem no CRM, não só log na Vercel.
 - [x] Política de bots de treinamento no `robots.txt`.
 - [x] Documentação Bing (checklist acima).
 - [ ] Monitorar indexação no GSC (`servicos/`, `conteudos/`).
@@ -210,6 +213,6 @@ Passos manuais (não há arquivo no repo):
 - **Não redesenhar o index** ao mexer em cases/serviços/conteúdos, exceto ajustes pontuais nas seções documentadas.
 - **Commit:** o usuário comita. Mensagens em pt-BR.
 - **Validação:** `node scripts/phase9-validate.mjs`. Regras de vencimento: `node scripts/renewals-logic.test.mjs`.
-- **API:** alterações em `api/` e `lib/` exigem deploy na **Vercel**. Testar formulário/Bob/CRM com SQL aplicado no mesmo projeto Supabase da Vercel.
+- **API:** alterações em `api/` e `lib/` exigem deploy na **Vercel**. Testar formulário/Bob/CRM com SQL aplicado no mesmo projeto Supabase da Vercel (`client_billing` para lançamentos financeiros).
 - **Google Agenda / vencimentos:** não recriar OAuth; reutilizar `lib/google-calendar.js` e o callback já documentado.
 - **Deploy Hobby:** se falhar em ~3s em Deploying outputs, contar funções em `api/` (limite 12) e não colocar utilitários lá.

@@ -1,11 +1,12 @@
 var auth = require('../lib/crm-auth');
+var renewalSync = require('../lib/renewal-sync');
 
 var FIELDS =
   'id,name,company,contact_phone,contact_email,domain,domain_expires_on,tools,created_at,updated_at';
 
-function publicClient(row) {
+function publicClient(row, extra) {
   if (!row) return null;
-  return {
+  var out = {
     id: row.id,
     name: row.name,
     company: row.company || '',
@@ -17,6 +18,15 @@ function publicClient(row) {
     created_at: row.created_at,
     updated_at: row.updated_at
   };
+  if (extra && extra.domain_renewal) out.domain_renewal = extra.domain_renewal;
+  return out;
+}
+
+async function attachDomainRenewal(ctx, userId, clientRow, data) {
+  if (!clientRow || !clientRow.domain_expires_on) return publicClient(clientRow);
+  var syncGoogle = data && data.sync_google !== false;
+  var result = await renewalSync.ensureClientDomainRenewal(ctx, userId, clientRow, { syncGoogle: syncGoogle });
+  return publicClient(clientRow, { domain_renewal: renewalSync.publicRenewalHint(result) });
 }
 
 function validateName(value) {
@@ -103,7 +113,7 @@ module.exports = async function handler(req, res) {
       }
       var created = await createRes.json();
       var createdRow = Array.isArray(created) ? created[0] : created;
-      auth.sendJson(res, 201, publicClient(createdRow));
+      auth.sendJson(res, 201, await attachDomainRenewal(ctx, ctx.user.id, createdRow, data));
       return;
     }
 
@@ -135,7 +145,7 @@ module.exports = async function handler(req, res) {
         auth.sendJson(res, 400, { error: 'Cliente inválido.' });
         return;
       }
-      auth.sendJson(res, 200, publicClient(patchedRow));
+      auth.sendJson(res, 200, await attachDomainRenewal(ctx, ctx.user.id, patchedRow, data));
       return;
     }
 
