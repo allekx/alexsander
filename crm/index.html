@@ -455,6 +455,16 @@
     }
     .funnel-card-actions { display: flex; gap: 0.25rem; flex-wrap: wrap; }
     .funnel-empty { font-size: 0.8rem; color: var(--muted); text-align: center; padding: 0.5rem 0; }
+    .funnel-error {
+      color: var(--error);
+      font-weight: 600;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.75rem;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 10px;
+    }
     .dialog select, .dialog textarea {
       width: 100%;
       border: 1px solid var(--line);
@@ -552,6 +562,7 @@
         <button class="btn btn-primary" type="button" id="add-lead-btn">+ Lead</button>
       </div>
       <p class="state" id="funnel-empty" hidden>Nenhum lead ainda.</p>
+      <p class="state funnel-error" id="funnel-error" hidden>Não foi possível mudar a etapa.</p>
       <div class="funnel-board" id="funnel-board"></div>
     </section>
 

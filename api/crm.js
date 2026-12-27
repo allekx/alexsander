@@ -247,20 +247,32 @@ module.exports = async function handler(req, res) {
         return;
       }
 
+      var createPayload = {
+        name: name,
+        phone: phone,
+        source: 'Manual',
+        stage: 'novo'
+      };
       var createRes = await fetch(endpoint, {
         method: 'POST',
         headers: serviceHeaders(serviceKey, 'return=representation'),
-        body: JSON.stringify({
-          name: name,
-          phone: phone,
-          source: 'Manual'
-        })
+        body: JSON.stringify(createPayload)
       });
       if (!createRes.ok) {
         var createDetail = await createRes.text();
         console.error('crm api: insert failed', createRes.status, createDetail);
-        sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
-        return;
+        if (createDetail.indexOf('stage') !== -1) {
+          delete createPayload.stage;
+          createRes = await fetch(endpoint, {
+            method: 'POST',
+            headers: serviceHeaders(serviceKey, 'return=representation'),
+            body: JSON.stringify(createPayload)
+          });
+        }
+        if (!createRes.ok) {
+          sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
+          return;
+        }
       }
       var created = await createRes.json();
       var createdRow = Array.isArray(created) ? created[0] : created;
@@ -313,6 +325,10 @@ module.exports = async function handler(req, res) {
       if (!patchRes.ok) {
         var patchDetail = await patchRes.text();
         console.error('crm api: update failed', patchRes.status, patchDetail);
+        if (patchDetail.indexOf('stage') !== -1 && patchDetail.indexOf('does not exist') !== -1) {
+          sendJson(res, 500, { error: 'A coluna de etapa ainda não existe no banco.' });
+          return;
+        }
         sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
         return;
       }

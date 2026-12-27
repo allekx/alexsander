@@ -447,10 +447,47 @@
       var sel = e.target;
       if (!sel || !sel.getAttribute || !sel.getAttribute('data-stage-change')) return;
       var id = sel.getAttribute('data-stage-change');
-      api('/api/crm', 'PATCH', { id: id, stage: sel.value }).then(function (res) {
-        if (!res || !res.ok) return;
-        for (var i = 0; i < state.contacts.length; i++) {
-          if (state.contacts[i].id === id) state.contacts[i].stage = sel.value;
+      var nextStage = sel.value;
+      var item = null;
+      for (var i = 0; i < state.contacts.length; i++) {
+        if (state.contacts[i].id === id) { item = state.contacts[i]; break; }
+      }
+      if (!item) return;
+      var prevStage = item.stage || 'novo';
+      item.stage = nextStage;
+      if (els.funnelError) els.funnelError.hidden = true;
+      renderFunnel();
+      api('/api/crm', 'PATCH', {
+        id: id,
+        name: item.name,
+        phone: digits(item.phone),
+        stage: nextStage
+      }).then(function (res) {
+        if (!res) return;
+        return res.json().then(function (data) {
+          return { ok: res.ok, data: data };
+        }).catch(function () {
+          return { ok: res.ok, data: {} };
+        });
+      }).then(function (out) {
+        if (!out || !out.ok) {
+          item.stage = prevStage;
+          if (els.funnelError) {
+            els.funnelError.textContent = (out && out.data && out.data.error)
+              ? out.data.error
+              : 'Não foi possível mudar a etapa. Rode o SQL da coluna stage no Supabase.';
+            els.funnelError.hidden = false;
+          }
+          renderFunnel();
+          return;
+        }
+        if (out.data && out.data.stage) item.stage = out.data.stage;
+        renderFunnel();
+      }).catch(function () {
+        item.stage = prevStage;
+        if (els.funnelError) {
+          els.funnelError.textContent = 'Não foi possível mudar a etapa.';
+          els.funnelError.hidden = false;
         }
         renderFunnel();
       });
@@ -462,6 +499,7 @@
     els.funnelToolbar = document.getElementById('funnel-toolbar');
     els.funnelBoard = document.getElementById('funnel-board');
     els.funnelEmpty = document.getElementById('funnel-empty');
+    els.funnelError = document.getElementById('funnel-error');
     els.clientsBody = document.getElementById('clients-body');
     els.clientsEmpty = document.getElementById('clients-empty');
     els.clientsNone = document.getElementById('clients-none');
