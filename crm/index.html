@@ -455,6 +455,89 @@
     }
     .funnel-card-actions { display: flex; gap: 0.25rem; flex-wrap: wrap; }
     .funnel-empty { font-size: 0.8rem; color: var(--muted); text-align: center; padding: 0.5rem 0; }
+    .dash-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .dash-kpi {
+      border-radius: 16px;
+      padding: 1.15rem 1.2rem 1.05rem;
+      color: #fff;
+      min-height: 108px;
+      box-shadow: 0 12px 28px rgba(10, 37, 64, 0.1);
+    }
+    .dash-kpi span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 0.45rem;
+    }
+    .dash-kpi strong {
+      font-family: Sora, sans-serif;
+      font-size: 1.7rem;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .dash-kpi--navy { background: linear-gradient(145deg, #0A2540, #163A5F); }
+    .dash-kpi--blue { background: linear-gradient(145deg, #2563EB, #3B82F6); }
+    .dash-kpi--green { background: linear-gradient(145deg, #047857, #10B981); }
+    .dash-kpi--amber { background: linear-gradient(145deg, #B45309, #F59E0B); }
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 0.85rem;
+    }
+    .dash-panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1.15rem 1.2rem;
+      box-shadow: 0 8px 24px rgba(10, 37, 64, 0.04);
+    }
+    .dash-panel h2 {
+      font-family: Sora, sans-serif;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .dash-row {
+      display: grid;
+      grid-template-columns: 88px 1fr 36px;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.7rem;
+    }
+    .dash-row span { font-size: 0.82rem; font-weight: 600; color: var(--navy); }
+    .dash-row em {
+      font-style: normal;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--navy);
+    }
+    .dash-track {
+      height: 10px;
+      background: #EEF2F7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .dash-bar { height: 100%; border-radius: 999px; }
+    .bar-novo { background: #3B82F6; }
+    .bar-contato { background: #8B5CF6; }
+    .bar-proposta { background: #F59E0B; }
+    .bar-ganho { background: #10B981; }
+    .bar-perdido { background: #F43F5E; }
+    .bar-site { background: #2563EB; }
+    .bar-bob { background: #0EA5E9; }
+    .bar-manual { background: #64748B; }
+    @media (max-width: 900px) {
+      .dash-kpis { grid-template-columns: 1fr 1fr; }
+      .dash-grid { grid-template-columns: 1fr; }
+    }
     .funnel-error {
       color: var(--error);
       font-weight: 600;
@@ -538,7 +621,8 @@
   <div class="app-shell">
     <nav class="side-nav" aria-label="Menu do CRM">
       <p class="side-nav-label">Menu</p>
-      <button type="button" class="nav-item is-active" data-module="funnel">Funil <span class="nav-count" id="count-leads">0</span></button>
+      <button type="button" class="nav-item is-active" data-module="dashboard">Dashboard</button>
+      <button type="button" class="nav-item" data-module="funnel">Funil <span class="nav-count" id="count-leads">0</span></button>
       <button type="button" class="nav-item" data-module="clients">Clientes <span class="nav-count" id="count-clients">0</span></button>
       <button type="button" class="nav-item" data-module="finance">Financeiro</button>
     </nav>
@@ -548,7 +632,23 @@
     <div id="global-loading" class="state">Carregando...</div>
     <div id="global-error" class="state" hidden>Não foi possível carregar.</div>
 
-    <section data-module-panel="funnel">
+    <section data-module-panel="dashboard">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-lead">Visão geral</p>
+      <div class="dash-kpis" id="dash-kpis"></div>
+      <div class="dash-grid">
+        <article class="dash-panel">
+          <h2>Funil</h2>
+          <div id="dash-funnel"></div>
+        </article>
+        <article class="dash-panel">
+          <h2>Origem</h2>
+          <div id="dash-origin"></div>
+        </article>
+      </div>
+    </section>
+
+    <section data-module-panel="funnel" hidden>
       <h1 class="page-title">Funil</h1>
       <p class="page-lead">Origem do lead</p>
       <div class="origin-chips">

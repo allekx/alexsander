@@ -10,7 +10,7 @@
   ];
 
   var state = {
-    module: 'funnel',
+    module: 'dashboard',
     origin: 'all',
     contacts: [],
     clients: [],
@@ -193,6 +193,61 @@
     els.clientsNone.hidden = !!rows.length || !state.clients.length;
   }
 
+  function countBy(list, key, value) {
+    var n = 0;
+    for (var i = 0; i < list.length; i++) {
+      if ((list[i][key] || '') === value) n += 1;
+    }
+    return n;
+  }
+
+  function renderDashBars(target, rows, total) {
+    if (!target) return;
+    var max = total || 1;
+    target.innerHTML = rows.map(function (row) {
+      var pct = Math.round((row.count / max) * 100);
+      if (!row.count) pct = 0;
+      return '<div class="dash-row"><span>' + escapeHtml(row.label) + '</span>' +
+        '<div class="dash-track"><div class="dash-bar ' + row.bar + '" style="width:' + pct + '%"></div></div>' +
+        '<em>' + row.count + '</em></div>';
+    }).join('');
+  }
+
+  function renderDashboard() {
+    var leads = state.contacts.length;
+    var clients = state.clients.length;
+    var monthly = 0;
+    var yearly = 0;
+    for (var i = 0; i < state.billing.length; i++) {
+      var amt = Number(state.billing[i].amount) || 0;
+      if (state.billing[i].cycle === 'anual') yearly += amt;
+      else monthly += amt;
+    }
+    if (els.dashKpis) {
+      els.dashKpis.innerHTML =
+        '<article class="dash-kpi dash-kpi--navy"><span>Leads</span><strong>' + leads + '</strong></article>' +
+        '<article class="dash-kpi dash-kpi--blue"><span>Clientes</span><strong>' + clients + '</strong></article>' +
+        '<article class="dash-kpi dash-kpi--green"><span>Mensal</span><strong>' + escapeHtml(formatMoney(monthly)) + '</strong></article>' +
+        '<article class="dash-kpi dash-kpi--amber"><span>Anual</span><strong>' + escapeHtml(formatMoney(yearly)) + '</strong></article>';
+    }
+    var stageNovo = 0;
+    for (var s = 0; s < state.contacts.length; s++) {
+      if ((state.contacts[s].stage || 'novo') === 'novo') stageNovo += 1;
+    }
+    renderDashBars(els.dashFunnel, [
+      { label: 'Novo', count: stageNovo, bar: 'bar-novo' },
+      { label: 'Contato', count: countBy(state.contacts, 'stage', 'contato'), bar: 'bar-contato' },
+      { label: 'Proposta', count: countBy(state.contacts, 'stage', 'proposta'), bar: 'bar-proposta' },
+      { label: 'Ganho', count: countBy(state.contacts, 'stage', 'ganho'), bar: 'bar-ganho' },
+      { label: 'Perdido', count: countBy(state.contacts, 'stage', 'perdido'), bar: 'bar-perdido' }
+    ], leads);
+    renderDashBars(els.dashOrigin, [
+      { label: 'Site', count: countBy(state.contacts, 'source', 'Site'), bar: 'bar-site' },
+      { label: 'Bob', count: countBy(state.contacts, 'source', 'Bob'), bar: 'bar-bob' },
+      { label: 'Manual', count: countBy(state.contacts, 'source', 'Manual'), bar: 'bar-manual' }
+    ], leads);
+  }
+
   function renderFinance() {
     var tbody = els.financeBody;
     if (!tbody) return;
@@ -210,6 +265,7 @@
   }
 
   function render() {
+    if (state.module === 'dashboard') renderDashboard();
     if (state.module === 'funnel') renderFunnel();
     if (state.module === 'clients') renderClients();
     if (state.module === 'finance') renderFinance();
@@ -495,6 +551,9 @@
   }
 
   function cacheEls() {
+    els.dashKpis = document.getElementById('dash-kpis');
+    els.dashFunnel = document.getElementById('dash-funnel');
+    els.dashOrigin = document.getElementById('dash-origin');
     els.search = document.getElementById('search');
     els.funnelToolbar = document.getElementById('funnel-toolbar');
     els.funnelBoard = document.getElementById('funnel-board');
@@ -546,7 +605,7 @@
     document.documentElement.classList.remove('auth-pending');
     cacheEls();
     bindEvents();
-    setModule('funnel');
+    setModule('dashboard');
     loadAll();
   });
 })();
