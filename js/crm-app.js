@@ -38,6 +38,28 @@
     return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
   }
 
+  function maskMoney(value) {
+    var d = String(value || '').replace(/\D/g, '').slice(0, 14);
+    if (!d) return '';
+    var cents = parseInt(d, 10);
+    if (!isFinite(cents)) return '';
+    return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function parseMoney(value) {
+    var d = String(value || '').replace(/\D/g, '');
+    if (!d) return null;
+    var cents = parseInt(d, 10);
+    if (!isFinite(cents)) return null;
+    return cents / 100;
+  }
+
+  function moneyFromAmount(amount) {
+    var n = Number(amount);
+    if (!isFinite(n) || n < 0) return '';
+    return maskMoney(String(Math.round(n * 100)));
+  }
+
   function formatPhone(value) {
     var d = digits(value);
     return d.length === 11 ? maskPhone(d) : (d || '—');
@@ -630,6 +652,11 @@
         els.clientPhone.value = maskPhone(els.clientPhone.value);
       });
     }
+    if (els.financeAmount) {
+      els.financeAmount.addEventListener('input', function () {
+        els.financeAmount.value = maskMoney(els.financeAmount.value);
+      });
+    }
 
     document.getElementById('add-lead-btn').addEventListener('click', function () {
       els.leadName.value = '';
@@ -681,6 +708,8 @@
       fillClientSelect(els.financeClient);
       els.financeForm.reset();
       els.financeId.value = '';
+      els.financeAmount.value = '';
+      els.financeFormError.classList.remove('is-shown');
       els.financeModalTitle.textContent = 'Novo lançamento';
       setModal(els.financeModal, true);
     });
@@ -749,20 +778,37 @@
       e.preventDefault();
       if (state.sending) return;
       var id = els.financeId.value;
+      var amount = parseMoney(els.financeAmount.value);
+      if (!els.financeClient.value) {
+        els.financeFormError.textContent = 'Selecione um cliente.';
+        els.financeFormError.classList.add('is-shown');
+        return;
+      }
+      if (amount === null) {
+        els.financeFormError.textContent = 'Informe um valor válido.';
+        els.financeFormError.classList.add('is-shown');
+        return;
+      }
+      els.financeFormError.classList.remove('is-shown');
       var payload = {
         client_id: els.financeClient.value,
         cycle: els.financeCycle.value,
-        amount: els.financeAmount.value,
+        amount: amount,
         payment_date: els.financeDate.value
       };
       if (id) payload.id = id;
       state.sending = true;
       api('/api/finance', id ? 'PATCH' : 'POST', payload).then(function (res) {
-        if (!res || !res.ok) throw new Error('fail');
+        if (!res || !res.ok) {
+          return (res ? res.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (body) {
+            throw new Error((body && body.error) || 'fail');
+          });
+        }
         setModal(els.financeModal, false);
         return loadAll();
-      }).catch(function () {
-        els.financeFormError.textContent = 'Não foi possível salvar.';
+      }).catch(function (err) {
+        var msg = err && err.message && err.message !== 'fail' ? err.message : 'Não foi possível salvar.';
+        els.financeFormError.textContent = msg;
         els.financeFormError.classList.add('is-shown');
       }).finally(function () { state.sending = false; });
     });
@@ -840,7 +886,8 @@
         els.financeId.value = b.id;
         els.financeClient.value = b.client_id;
         els.financeCycle.value = b.cycle;
-        els.financeAmount.value = b.amount;
+        els.financeAmount.value = moneyFromAmount(b.amount);
+        els.financeFormError.classList.remove('is-shown');
         els.financeDate.value = b.payment_date || '';
         els.financeModalTitle.textContent = 'Editar lançamento';
         setModal(els.financeModal, true);

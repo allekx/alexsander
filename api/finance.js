@@ -20,7 +20,23 @@ function validateCycle(value) {
 }
 
 function validateAmount(value) {
-  var n = Number(value);
+  var n;
+  if (typeof value === 'number') {
+    n = value;
+  } else if (typeof value === 'string') {
+    var digits = value.replace(/\D/g, '');
+    if (digits) {
+      n = parseInt(digits, 10) / 100;
+    } else {
+      var s = value.replace(/\s/g, '');
+      if (s.indexOf(',') !== -1) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      }
+      n = Number(s);
+    }
+  } else {
+    return null;
+  }
   if (!isFinite(n) || n < 0) return null;
   return Math.round(n * 100) / 100;
 }

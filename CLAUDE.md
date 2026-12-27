@@ -4,8 +4,9 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 
 ### Produção (estado atual)
 
-- **Deploy estático (GitHub Pages):** fases 1–9 + home (serviços ver mais, diferenciais, `#contato`, logo WebP). **Deploy API (Vercel):** `api/*` + env Supabase, alinhado ao mesmo domínio público.
-- **Verificado em produção:** `robots.txt`, `sitemap.xml` (24 URLs), `llms.txt`, WebP (portfólio, Bob, hero, logo no header).
+- **Deploy (Vercel + GitHub):** `www` serve HTML/CSS/JS e `/api/*` pela **Vercel** (Hobby). Push em `main` dispara o deploy. GitHub Pages/`CNAME` permanece no repo.
+- **CRM no ar:** login, funil, clientes, financeiro, **vencimentos**, modo escuro, Google Agenda (OAuth).
+- **Verificado em produção:** `robots.txt`, `sitemap.xml` (24 URLs), `llms.txt`, WebP (portfólio, Bob, hero, logo no header), `/api/renewals` (401 sem login).
 - **Google Search Console:** propriedade conectada; sitemap `sitemap.xml` enviado.
 - **Sitemap público:** `https://www.identidadeweb.com/sitemap.xml`
 - **Bing Webmaster Tools (opcional, manual):** ver seção [Bing](#bing-webmaster-tools-opcional) abaixo.
@@ -27,15 +28,18 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 |--------|---------|----------------|
 | Código | **GitHub** | Repositório; push dispara deploy do site estático |
 | Site público | **GitHub Pages** | HTML/CSS/JS (`CNAME` → `www.identidadeweb.com`) |
-| API `/api/*` | **Vercel** (serverless) | `api/contact.js`, `api/crm.js`, `api/public-config.js` |
-| Dados + login CRM | **Supabase** | Tabela `contacts`; Auth para `login/` e `crm/` |
-| DNS | Registrador do domínio | `www` → Pages; apex → redirect `www` (308) |
+| API `/api/*` + site `www` | **Vercel** (Hobby) | Handlers em `api/*.js` e `api/google/calendar/*.js`. Código compartilhado em `lib/` (**fora** de `api/`). |
+| Dados + login CRM | **Supabase** | `contacts`, `clients`, `client_billing`, `google_calendar_accounts`, `service_renewals`, `notification_settings`, `notification_log`; Auth para `login/` e `crm/` |
+| DNS | Registrador do domínio | `www` → Vercel/Pages; apex → redirect `www` (308) |
 
-- **GitHub Pages não executa** a pasta `api/`. Bob, formulário `#contato` e CRM dependem de `POST`/`GET` em **`https://www.identidadeweb.com/api/...`** (ou origem configurada) apontando para a Vercel no mesmo host ou proxy equivalente.
-- No repo **não há** `vercel.json`; os handlers seguem o formato Vercel (`module.exports = async function handler(req, res)`).
-- **Variáveis na Vercel:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (contact + crm), `SUPABASE_ANON_KEY` (`public-config` para o login no browser).
-- Migração SQL (uma vez): `docs/supabase-contacts-lead-fields.sql`. O arquivo `docs/supabase-contacts-message.sql` só adiciona `message` (incluído no script principal).
-- **Auth (login/CRM):** Site URL e Redirect URLs no Supabase devem apontar para produção (`https://www.identidadeweb.com/login/`), não `localhost`. Ver `docs/supabase-auth-urls.md`.
+- Bob, formulário `#contato` e CRM usam **`https://www.identidadeweb.com/api/...`**.
+- **Hobby: no máximo 12 serverless functions.** Cada `.js` dentro de `api/` conta. Helpers ficam em `lib/`, nunca em `api/lib/`. Sem isso o deploy falha em ~3s em «Deploying outputs».
+- **Não usar `vercel.json` com crons** neste plano. Retry de sync de vencimentos roda ao abrir o CRM (`GET /api/renewals`).
+- Handlers: `module.exports = async function handler(req, res)`.
+- **Variáveis na Vercel:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Opcional: `GOOGLE_REDIRECT_URI` (padrão `https://www.identidadeweb.com/api/google/calendar/callback`), `PUBLIC_SITE_URL`, `GOOGLE_STATE_SECRET`. WhatsApp Cloud (desligado até configurar): `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_CLOUD_PHONE_ID`.
+- SQL (uma vez, mesmo projeto da `SUPABASE_URL`): `docs/supabase-contacts-lead-fields.sql`, `docs/supabase-crm-funnel-clients.sql`, `docs/supabase-google-calendar.sql`, `docs/supabase-service-renewals.sql`.
+- **Auth (login/CRM):** Site URL e Redirect URLs no Supabase: `https://www.identidadeweb.com/login/`. Ver `docs/supabase-auth-urls.md`.
+- **Google Agenda:** URL de callback **exata** no Cloud Console: `https://www.identidadeweb.com/api/google/calendar/callback`. App em teste: adicionar o e-mail em Audience → usuários de teste. Guia: `docs/google-calendar-oauth.md`. Token de teste do Google pode expirar em ~7 dias.
 
 ### Estrutura de arquivos
 
@@ -46,9 +50,12 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── conteudos/                    ← Hub + 8 artigos
 ├── projetos/                     ← Cases + case.css + case.js
 ├── assets/                       ← PNG originais + `.webp` (logo, portfólio, Bob, hero)
-├── api/                          ← contact, crm, clients, finance, public-config (Vercel)
-├── api/lib/crm-auth.js
+├── api/                          ← contact, crm, clients, finance, public-config, renewals, notify-settings
+├── api/google/calendar/          ← connect, callback, account (OAuth Agenda)
+├── lib/                          ← crm-auth, google-calendar, renewal-utils, notify (não é função Vercel)
 ├── js/crm-app.js
+├── js/crm-renewals.js            ← módulo vencimentos
+├── js/theme.js + js/theme.css    ← modo escuro (CRM + login)
 ├── js/auth.js                    ← login/CRM
 ├── login/index.html              ← entrar + nova senha (link do e-mail)
 ├── login/esqueci-senha.html      ← recuperação por e-mail
@@ -58,10 +65,14 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── llms.txt
 ├── CNAME
 ├── .gitignore
-├── scripts/                      ← validação opcional
+├── scripts/                      ← phase9-validate.mjs, renewals-logic.test.mjs
 ├── docs/supabase-contacts-lead-fields.sql
 ├── docs/supabase-crm-funnel-clients.sql
+├── docs/supabase-google-calendar.sql
+├── docs/supabase-service-renewals.sql
 ├── docs/supabase-auth-urls.md
+├── docs/google-calendar-oauth.md
+├── docs/vencimentos.md
 └── prints/                       ← uso interno, fora do sitemap
 ```
 
@@ -108,13 +119,17 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - **Zoho removido**; não reintroduzir iframe.
 
 ### CRM (`crm/index.html` + APIs)
-- Acesso: `/login/` → `/crm/`. **Menu:** Funil, Clientes, Financeiro.
+- Acesso: `/login/` → `/crm/`. **Menu:** Dashboard, Funil, Clientes, Financeiro, **Vencimentos**.
 - **Funil:** leads em colunas por etapa; **origem** Site/Bob/Manual nos filtros (chips).
 - **Clientes:** `/api/clients` (nome, empresa, contato, domínio, validade, ferramentas).
 - **Financeiro:** `/api/finance` (cliente, mensal/anual, valor, data de pagamento).
+- **Vencimentos:** `/api/renewals` (vários serviços por cliente: domínio, hospedagem, SSL, contrato, licença, manutenção, outros). Sync automático com Google Agenda (criar, atualizar, cancelar, renovar). Lembretes 15/7/1/0 no evento; 30 dias em evento auxiliar. Front: `js/crm-renewals.js`.
+- **Modo escuro:** interruptor sol/lua; `localStorage` `iw-theme`; `js/theme.js`.
+- **Sino:** avisos de serviços a vencer (30 dias). Conectar Agenda: `/api/google/calendar/connect` → callback `/api/google/calendar/callback`.
+- **Notificações WhatsApp:** UI em Vencimentos (`/api/notify-settings`). Provedor oficial desligado até `WHATSAPP_CLOUD_*`. Sem libs de WhatsApp Web/QR.
 - Leads: `/api/crm`. Formulário da home → `POST /api/contact`, `source: Site`.
-- SQL: `docs/supabase-crm-funnel-clients.sql` e `docs/supabase-contacts-lead-fields.sql`.
-- Front: `js/crm-app.js`. Auth: JWT + `js/auth.js`.
+- SQL: `docs/supabase-crm-funnel-clients.sql`, `docs/supabase-contacts-lead-fields.sql`, `docs/supabase-google-calendar.sql`, `docs/supabase-service-renewals.sql`.
+- Front: `js/crm-app.js` + `js/crm-renewals.js`. Auth: JWT + `js/auth.js`.
 
 ### SEO técnico (raiz)
 - **`robots.txt`:** busca e bots de resposta/citação (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `Perplexity*`, `Claude*`) com `Allow: /`. **`Disallow: /api/`**. Bots de **treinamento** com `Disallow: /`: `GPTBot`, `Google-Extended`, `CCBot`, `anthropic-ai`, `Bytespider`.
@@ -162,7 +177,9 @@ Passos manuais (não há arquivo no repo):
 | Bob | Visual + captura; API Supabase quando hospedada |
 | `robots.txt` | Treino bloqueado; busca e IA-on-demand liberados |
 | Formulário `#contato` | Integrado ao CRM via `/api/contact` (origem Site) |
-| Infra | Pages (estático) + Vercel (`api/`) + Supabase (dados/auth) |
+| Infra | Vercel (`www` + `api/`) + Supabase (dados/auth) + Google Agenda (OAuth) |
+| Vercel Hobby | Helpers em `lib/`; máx. 12 funções em `api/` |
+| WhatsApp no CRM | Só Cloud API oficial, se configurada; senão só Agenda |
 
 ---
 
@@ -170,15 +187,18 @@ Passos manuais (não há arquivo no repo):
 
 - [x] Logo do header em WebP (`logo identidade web.webp`).
 - [x] Formulário próprio no `#contato` (substitui Zoho).
-- [ ] Rodar `docs/supabase-contacts-lead-fields.sql` no Supabase (colunas do briefing).
+- [x] Funil, clientes, financeiro, dashboard, modo escuro.
+- [x] Google Agenda (callback + env na Vercel). App OAuth em **teste** (usuários de teste no Cloud).
+- [x] Módulo vencimentos no ar (`/api/renewals`).
+- [ ] Rodar `docs/supabase-contacts-lead-fields.sql` se as colunas do briefing ainda faltarem.
+- [ ] Rodar `docs/supabase-google-calendar.sql` e `docs/supabase-service-renewals.sql` no **mesmo** projeto `SUPABASE_URL` (se ainda não rodou).
 - [x] Política de bots de treinamento no `robots.txt`.
 - [x] Documentação Bing (checklist acima).
-- [ ] Confirmar em produção: Vercel com `/api/contact`, `/api/crm`, `/api/public-config` no domínio `www` + env `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`.
-- [ ] Publicar commit com estas alterações se ainda não estiverem no ar.
 - [ ] Monitorar indexação no GSC (`servicos/`, `conteudos/`).
 - [ ] Favicon ainda aponta para PNG grande (opcional: export 32×32 dedicado).
 - [ ] Pasta `prints/` (uso interno).
 - [ ] Bio sem link “Conteúdos” no menu (opcional).
+- [ ] WhatsApp Cloud API (opcional; não ativar envio pago sem pedido).
 
 ---
 
@@ -189,5 +209,7 @@ Passos manuais (não há arquivo no repo):
 - **Oferta:** não alterar valores.
 - **Não redesenhar o index** ao mexer em cases/serviços/conteúdos, exceto ajustes pontuais nas seções documentadas.
 - **Commit:** o usuário comita. Mensagens em pt-BR.
-- **Validação:** `node scripts/phase9-validate.mjs`
-- **API:** alterações em `api/` exigem deploy na **Vercel**; alterações em HTML na **GitHub Pages**. Testar formulário/Bob/CRM só com os dois no ar e SQL do Supabase aplicado.
+- **Validação:** `node scripts/phase9-validate.mjs`. Regras de vencimento: `node scripts/renewals-logic.test.mjs`.
+- **API:** alterações em `api/` e `lib/` exigem deploy na **Vercel**. Testar formulário/Bob/CRM com SQL aplicado no mesmo projeto Supabase da Vercel.
+- **Google Agenda / vencimentos:** não recriar OAuth; reutilizar `lib/google-calendar.js` e o callback já documentado.
+- **Deploy Hobby:** se falhar em ~3s em Deploying outputs, contar funções em `api/` (limite 12) e não colocar utilitários lá.
