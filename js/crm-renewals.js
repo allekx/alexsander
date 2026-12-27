@@ -314,6 +314,40 @@
         E().notifyDest.value = core.maskPhone(E().notifyDest.value);
       });
     }
+    if (E().notifyTest) {
+      E().notifyTest.addEventListener('click', function () {
+        E().notifyTest.disabled = true;
+        core.api('/api/notify-settings', 'POST', { action: 'test' }).then(function (res) {
+          return res ? res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          }) : null;
+        }).then(function (out) {
+          E().notifyTest.disabled = false;
+          if (!out || !out.ok) {
+            window.alert((out && out.data && out.data.error) || 'Não foi possível enviar o teste.');
+            return;
+          }
+          var cal = out.data.calendar || {};
+          var wa = out.data.whatsapp || {};
+          var lines = [];
+          lines.push(cal.ok
+            ? 'Agenda: evento de teste em cerca de 3 minutos. Olhe o Google Agenda e o celular.'
+            : ('Agenda: ' + (cal.error || 'falhou.')));
+          if (wa.automatic) lines.push('WhatsApp: enviado pela Cloud API para o número cadastrado.');
+          else if (wa.wa_link) {
+            lines.push('WhatsApp automático está desligado. Vou abrir a conversa com o número pessoal cadastrado. Envie a mensagem para confirmar.');
+            window.open(wa.wa_link, '_blank', 'noopener');
+          } else {
+            lines.push('WhatsApp: cadastre o destinatário e salve antes de testar.');
+          }
+          window.alert(lines.join('\n'));
+          return core.loadAll();
+        }).catch(function () {
+          E().notifyTest.disabled = false;
+          window.alert('Não foi possível enviar o teste.');
+        });
+      });
+    }
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;

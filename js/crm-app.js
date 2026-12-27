@@ -956,6 +956,7 @@
     els.notifyProvider = document.getElementById('notify-provider');
     els.notifyReady = document.getElementById('notify-ready');
     els.notifyLog = document.getElementById('notify-log');
+    els.notifyTest = document.getElementById('notify-test');
     els.detailModal = document.getElementById('detail-modal');
     els.detailTitle = document.getElementById('detail-title');
     els.detailBody = document.getElementById('detail-body');
