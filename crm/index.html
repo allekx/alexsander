@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR" class="auth-pending">
 <head>
   <meta charset="UTF-8" />
@@ -394,6 +394,78 @@
       text-decoration: none;
     }
     .wa-open:hover { background: #15803d; }
+    .origin-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .chip {
+      height: 36px;
+      padding: 0 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--navy);
+      font: 600 0.82rem/1 Inter, system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .chip.is-active { border-color: var(--accent); background: #EFF6FF; color: #1d4ed8; }
+    .funnel-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.65rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+    .funnel-col {
+      min-width: 170px;
+      background: #F8FAFC;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.65rem;
+    }
+    .funnel-col h3 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.55rem;
+    }
+    .funnel-count { color: var(--navy); }
+    .funnel-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.65rem;
+      margin-bottom: 0.45rem;
+    }
+    .funnel-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.35rem;
+      align-items: flex-start;
+      margin-bottom: 0.35rem;
+    }
+    .funnel-card-top strong { font-size: 0.86rem; line-height: 1.3; }
+    .funnel-card-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.4; margin-bottom: 0.45rem; }
+    .stage-select {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 0.35rem;
+      padding: 0 0.4rem;
+    }
+    .funnel-card-actions { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+    .funnel-empty { font-size: 0.8rem; color: var(--muted); text-align: center; padding: 0.5rem 0; }
+    .dialog select, .dialog textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 0.85rem;
+      font-size: 16px;
+      color: var(--navy);
+      outline: none;
+      min-height: 46px;
+    }
+    .dialog textarea { min-height: 80px; padding: 0.65rem 0.85rem; resize: vertical; }
     .close-x {
       position: absolute;
       top: 0.7rem;
@@ -435,6 +507,7 @@
       .toolbar .btn { width: 100%; }
       .stats-row { flex-direction: column; }
       .stat { width: 100%; }
+      .funnel-board { grid-template-columns: repeat(5, minmax(200px, 1fr)); }
     }
     @media (max-width: 420px) {
       .brand-name { display: none; }
@@ -455,70 +528,83 @@
   <div class="app-shell">
     <nav class="side-nav" aria-label="Menu do CRM">
       <p class="side-nav-label">Menu</p>
-      <button type="button" class="nav-item is-active" data-view="site" id="nav-site">
-        Leads do site <span class="nav-count" id="count-site">0</span>
-      </button>
-      <button type="button" class="nav-item" data-view="bob" id="nav-bob">
-        Bob <span class="nav-count" id="count-bob">0</span>
-      </button>
-      <button type="button" class="nav-item" data-view="all" id="nav-all">
-        Todos <span class="nav-count" id="count-all">0</span>
-      </button>
-      <button type="button" class="nav-item" data-view="manual" id="nav-manual">
-        Manual <span class="nav-count" id="count-manual">0</span>
-      </button>
+      <button type="button" class="nav-item is-active" data-module="funnel">Funil <span class="nav-count" id="count-leads">0</span></button>
+      <button type="button" class="nav-item" data-module="clients">Clientes <span class="nav-count" id="count-clients">0</span></button>
+      <button type="button" class="nav-item" data-module="finance">Financeiro</button>
     </nav>
 
   <main class="app-main">
   <div class="wrap">
-    <h1 class="page-title" id="page-title">Leads do site</h1>
-    <p class="page-lead" id="page-lead">Formulário da home</p>
+    <div id="global-loading" class="state">Carregando...</div>
+    <div id="global-error" class="state" hidden>Não foi possível carregar.</div>
 
-    <div class="stats-row">
-      <div class="stat">
-        <span class="stat-value" id="stat-visible-count">0</span>
-        <span class="stat-label" id="stat-visible-label">Nesta lista</span>
+    <section data-module-panel="funnel">
+      <h1 class="page-title">Funil</h1>
+      <p class="page-lead">Origem do lead</p>
+      <div class="origin-chips">
+        <button type="button" class="chip is-active" data-origin="all">Todas</button>
+        <button type="button" class="chip" data-origin="Site">Site</button>
+        <button type="button" class="chip" data-origin="Bob">Bob</button>
+        <button type="button" class="chip" data-origin="Manual">Manual</button>
       </div>
-      <div class="stat">
-        <span class="stat-value" id="total-count">0</span>
-        <span class="stat-label">Total no CRM</span>
+      <div class="toolbar" id="funnel-toolbar">
+        <input class="search" id="search" type="search" placeholder="Buscar..." autocomplete="off" />
+        <button class="btn btn-primary" type="button" id="add-lead-btn">+ Lead</button>
       </div>
-    </div>
+      <p class="state" id="funnel-empty" hidden>Nenhum lead ainda.</p>
+      <div class="funnel-board" id="funnel-board"></div>
+    </section>
 
-    <div class="toolbar">
-      <input class="search" id="search" type="search" placeholder="Pesquisar nome, empresa ou telefone..." autocomplete="off" />
-      <button class="btn btn-primary" type="button" id="add-btn">+ Adicionar contato</button>
-    </div>
+    <section data-module-panel="clients" hidden>
+      <h1 class="page-title">Clientes</h1>
+      <div class="toolbar">
+        <button class="btn btn-primary" type="button" id="add-client-btn">+ Cliente</button>
+      </div>
+      <div class="panel">
+        <p class="state" id="clients-empty" hidden>Nenhum cliente ainda.</p>
+        <p class="state" id="clients-none" hidden>Nenhum resultado.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Empresa</th>
+                <th>Contato</th>
+                <th>Domínio</th>
+                <th>Validade</th>
+                <th>Ferramentas</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="clients-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-    <div class="panel">
-      <div class="state" id="state-loading">Carregando contatos...</div>
-      <div class="state" id="state-error" hidden>
-        <p>Não foi possível carregar os contatos.</p>
+    <section data-module-panel="finance" hidden>
+      <h1 class="page-title">Financeiro</h1>
+      <div class="toolbar">
+        <button class="btn btn-primary" type="button" id="add-finance-btn">+ Lançamento</button>
       </div>
-      <div class="state" id="state-empty" hidden>
-        <p id="empty-message">Nenhum lead do site ainda.</p>
-        <button class="btn btn-primary" type="button" id="empty-add" hidden>Adicionar contato</button>
+      <div class="panel">
+        <p class="state" id="finance-empty" hidden>Nenhum lançamento ainda.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Ciclo</th>
+                <th>Valor</th>
+                <th>Pagamento</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="finance-body"></tbody>
+          </table>
+        </div>
       </div>
-      <div class="state" id="state-none" hidden>Nenhum contato encontrado.</div>
-
-      <div class="table-wrap" id="table-wrap" hidden>
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Empresa</th>
-              <th>Telefone</th>
-              <th>Origem</th>
-              <th>Briefing</th>
-              <th>Data</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody id="table-body"></tbody>
-        </table>
-      </div>
-      <div class="cards" id="cards" hidden></div>
-    </div>
+    </section>
   </div>
   </main>
   </div>
@@ -533,594 +619,59 @@
     </div>
   </div>
 
-  <div class="modal" id="form-modal" aria-hidden="true">
-    <div class="backdrop" data-close="form"></div>
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="form-title">
-      <button class="close-x" type="button" data-close="form" aria-label="Fechar">&times;</button>
-      <h2 id="form-title">Adicionar contato</h2>
-      <p class="hint">Informe nome e telefone.</p>
-      <form id="contact-form" novalidate>
-        <div class="field">
-          <label for="contact-name">Nome</label>
-          <input id="contact-name" name="name" type="text" maxlength="100" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="contact-phone">Telefone</label>
-          <input id="contact-phone" name="phone" type="tel" inputmode="numeric" autocomplete="off" />
-        </div>
-        <p class="form-error" id="form-error"></p>
-        <div class="dialog-actions">
-          <button class="btn btn-ghost" type="button" data-close="form">Cancelar</button>
-          <button class="btn btn-primary" type="submit" id="form-submit">Salvar</button>
-        </div>
+  <div class="modal" id="lead-modal" aria-hidden="true">
+    <div class="backdrop" data-close="lead"></div>
+    <div class="dialog" role="dialog" aria-modal="true">
+      <button class="close-x" type="button" data-close="lead" aria-label="Fechar">&times;</button>
+      <h2>Novo lead</h2>
+      <form id="lead-form" novalidate>
+        <div class="field"><label for="lead-name">Nome</label><input id="lead-name" type="text" maxlength="100" /></div>
+        <div class="field"><label for="lead-phone">WhatsApp</label><input id="lead-phone" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" /></div>
+        <p class="form-error" id="lead-error"></p>
+        <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close="lead">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
       </form>
     </div>
   </div>
 
-  <div class="modal" id="delete-modal" aria-hidden="true">
-    <div class="backdrop" data-close="delete"></div>
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title">
-      <button class="close-x" type="button" data-close="delete" aria-label="Fechar">&times;</button>
-      <h2 id="delete-title">Excluir este contato?</h2>
-      <p class="hint">Essa ação não pode ser desfeita.</p>
-      <div class="dialog-actions">
-        <button class="btn btn-ghost" type="button" data-close="delete">Cancelar</button>
-        <button class="btn btn-danger" type="button" id="delete-confirm">Excluir</button>
-      </div>
+  <div class="modal" id="client-modal" aria-hidden="true">
+    <div class="backdrop" data-close="client"></div>
+    <div class="dialog dialog--wide" role="dialog" aria-modal="true">
+      <button class="close-x" type="button" data-close="client" aria-label="Fechar">&times;</button>
+      <h2 id="client-modal-title">Novo cliente</h2>
+      <form id="client-form" novalidate>
+        <input type="hidden" id="client-id" />
+        <div class="field"><label for="client-name">Nome</label><input id="client-name" type="text" maxlength="120" required /></div>
+        <div class="field"><label for="client-company">Empresa</label><input id="client-company" type="text" maxlength="120" /></div>
+        <div class="field"><label for="client-phone">WhatsApp</label><input id="client-phone" type="tel" inputmode="numeric" /></div>
+        <div class="field"><label for="client-email">E-mail</label><input id="client-email" type="email" /></div>
+        <div class="field"><label for="client-domain">Domínio</label><input id="client-domain" type="text" placeholder="exemplo.com.br" /></div>
+        <div class="field"><label for="client-domain-exp">Validade do domínio</label><input id="client-domain-exp" type="date" /></div>
+        <div class="field"><label for="client-tools">Ferramentas</label><textarea id="client-tools" placeholder="GitHub, Vercel, Supabase..."></textarea></div>
+        <p class="form-error" id="client-form-error"></p>
+        <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close="client">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="finance-modal" aria-hidden="true">
+    <div class="backdrop" data-close="finance"></div>
+    <div class="dialog" role="dialog" aria-modal="true">
+      <button class="close-x" type="button" data-close="finance" aria-label="Fechar">&times;</button>
+      <h2 id="finance-modal-title">Novo lançamento</h2>
+      <form id="finance-form" novalidate>
+        <input type="hidden" id="finance-id" />
+        <div class="field"><label for="finance-client">Cliente</label><select id="finance-client" required></select></div>
+        <div class="field"><label for="finance-cycle">Ciclo</label><select id="finance-cycle" required><option value="mensal">Mensal</option><option value="anual">Anual</option></select></div>
+        <div class="field"><label for="finance-amount">Valor (R$)</label><input id="finance-amount" type="number" min="0" step="0.01" required /></div>
+        <div class="field"><label for="finance-date">Data do pagamento</label><input id="finance-date" type="date" /></div>
+        <p class="form-error" id="finance-form-error"></p>
+        <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close="finance">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
+      </form>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>
   <script src="/js/auth.js"></script>
-  <script>
-    (function () {
-      var contacts = [];
-      var query = '';
-      var activeView = 'site';
-      var editingId = null;
-      var deletingId = null;
-      var sending = false;
-
-      var VIEW_META = {
-        site: {
-          title: 'Leads do site',
-          lead: 'Formulário da home',
-          empty: 'Nenhum lead do site ainda.',
-          statLabel: 'Leads do site'
-        },
-        bob: {
-          title: 'Bob',
-          lead: 'Assistente na home',
-          empty: 'Nenhum contato do Bob ainda.',
-          statLabel: 'Bob'
-        },
-        all: {
-          title: 'Todos',
-          lead: 'Todas as origens',
-          empty: 'Nenhum contato ainda.',
-          statLabel: 'Nesta lista'
-        },
-        manual: {
-          title: 'Manual',
-          lead: 'Cadastro no CRM',
-          empty: 'Nenhum contato manual ainda.',
-          statLabel: 'Manuais'
-        }
-      };
-
-      var logoutBtn = document.getElementById('logout');
-      var pageTitleEl = document.getElementById('page-title');
-      var pageLeadEl = document.getElementById('page-lead');
-      var emptyMessageEl = document.getElementById('empty-message');
-      var statVisibleEl = document.getElementById('stat-visible-count');
-      var statVisibleLabelEl = document.getElementById('stat-visible-label');
-      var totalEl = document.getElementById('total-count');
-      var countSiteEl = document.getElementById('count-site');
-      var countBobEl = document.getElementById('count-bob');
-      var countAllEl = document.getElementById('count-all');
-      var countManualEl = document.getElementById('count-manual');
-      var navButtons = document.querySelectorAll('.nav-item[data-view]');
-      var detailModal = document.getElementById('detail-modal');
-      var detailBody = document.getElementById('detail-body');
-      var detailWa = document.getElementById('detail-wa');
-      var detailTitle = document.getElementById('detail-title');
-      var searchEl = document.getElementById('search');
-      var addBtn = document.getElementById('add-btn');
-      var emptyAddBtn = document.getElementById('empty-add');
-      var loadingEl = document.getElementById('state-loading');
-      var errorEl = document.getElementById('state-error');
-      var emptyEl = document.getElementById('state-empty');
-      var noneEl = document.getElementById('state-none');
-      var tableWrap = document.getElementById('table-wrap');
-      var tableBody = document.getElementById('table-body');
-      var cardsEl = document.getElementById('cards');
-      var formModal = document.getElementById('form-modal');
-      var deleteModal = document.getElementById('delete-modal');
-      var form = document.getElementById('contact-form');
-      var formTitle = document.getElementById('form-title');
-      var nameEl = document.getElementById('contact-name');
-      var phoneEl = document.getElementById('contact-phone');
-      var formError = document.getElementById('form-error');
-      var formSubmit = document.getElementById('form-submit');
-      var deleteConfirm = document.getElementById('delete-confirm');
-
-      function digits(value) {
-        return String(value || '').replace(/\D/g, '').slice(0, 11);
-      }
-
-      function maskPhone(value) {
-        var d = digits(value);
-        if (!d) return '';
-        if (d.length <= 2) return '(' + d;
-        if (d.length <= 7) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
-        return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
-      }
-
-      function formatPhone(value) {
-        var d = digits(value);
-        return d.length === 11 ? maskPhone(d) : (d || '—');
-      }
-
-      function formatDate(value) {
-        if (!value) return '—';
-        var d = new Date(value);
-        if (isNaN(d.getTime())) return '—';
-        return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', {
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      }
-
-      function badgeHtml(source) {
-        if (source === 'Bob') return '<span class="badge badge-bob">Bob</span>';
-        if (source === 'Site') return '<span class="badge badge-site">Site</span>';
-        return '<span class="badge badge-manual">Manual</span>';
-      }
-
-      var INTEREST_LABELS = {
-        'estrutura-web': 'Site + link na bio',
-        'site-institucional': 'Site + link na bio',
-        'link-bio': 'Site + link na bio',
-        'loja-online': 'Loja ou catálogo',
-        'sob-medida': 'Sob medida',
-        outros: 'Definindo'
-      };
-      var HOSTING_LABELS = {
-        preciso: 'Precisa de domínio/hospedagem',
-        'ja-tenho': 'Já tem domínio/hospedagem',
-        'nao-sei': 'Não sabe ainda'
-      };
-
-      function textPreview(text, max) {
-        var t = String(text || '').replace(/^\s+|\s+$/g, '');
-        var limit = max || 80;
-        if (!t) return '';
-        return t.length > limit ? t.slice(0, limit - 3) + '...' : t;
-      }
-
-      function briefingPreview(c) {
-        var parts = [];
-        if (c.project_interest && INTEREST_LABELS[c.project_interest]) {
-          parts.push(INTEREST_LABELS[c.project_interest]);
-        }
-        if (c.hosting_needs && HOSTING_LABELS[c.hosting_needs]) {
-          parts.push(HOSTING_LABELS[c.hosting_needs]);
-        }
-        var msg = textPreview(c.message, 120);
-        if (msg) parts.push(msg);
-        if (!parts.length) return '—';
-        return textPreview(parts.join(' · '), 90);
-      }
-
-      function briefingTitle(c) {
-        var parts = [];
-        if (c.project_interest && INTEREST_LABELS[c.project_interest]) {
-          parts.push(INTEREST_LABELS[c.project_interest]);
-        }
-        if (c.hosting_needs && HOSTING_LABELS[c.hosting_needs]) {
-          parts.push(HOSTING_LABELS[c.hosting_needs]);
-        }
-        if (c.message) parts.push(c.message);
-        return parts.join('\n');
-      }
-
-      function escapeHtml(value) {
-        return String(value || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function setModal(el, open) {
-        el.classList.toggle('is-open', open);
-        el.setAttribute('aria-hidden', open ? 'false' : 'true');
-        var anyOpen = formModal.classList.contains('is-open') ||
-          deleteModal.classList.contains('is-open') ||
-          detailModal.classList.contains('is-open');
-        document.body.classList.toggle('modal-open', anyOpen);
-      }
-
-      function showFormError(message) {
-        formError.textContent = message;
-        formError.classList.add('is-shown');
-      }
-
-      function hideFormError() {
-        formError.textContent = '';
-        formError.classList.remove('is-shown');
-      }
-
-      function matchesView(c) {
-        if (activeView === 'all') return true;
-        if (activeView === 'site') return c.source === 'Site';
-        if (activeView === 'bob') return c.source === 'Bob';
-        if (activeView === 'manual') return c.source === 'Manual';
-        return true;
-      }
-
-      function countBySource(source) {
-        var n = 0;
-        for (var i = 0; i < contacts.length; i++) {
-          if (contacts[i].source === source) n += 1;
-        }
-        return n;
-      }
-
-      function waUrl(phone) {
-        var d = digits(phone);
-        return d ? 'https://wa.me/55' + d : '#';
-      }
-
-      function interestLabel(key) {
-        return INTEREST_LABELS[key] || '—';
-      }
-
-      function hostingLabel(key) {
-        return HOSTING_LABELS[key] || '—';
-      }
-
-      function filteredContacts() {
-        var list = contacts.filter(matchesView);
-        var q = String(query || '').toLowerCase();
-        if (!q) return list;
-        var qDigits = digits(q);
-        return list.filter(function (c) {
-          var name = String(c.name || '').toLowerCase();
-          var company = String(c.company || '').toLowerCase();
-          var phone = digits(c.phone);
-          return name.indexOf(q) !== -1 || company.indexOf(q) !== -1 || (qDigits && phone.indexOf(qDigits) !== -1);
-        });
-      }
-
-      function actionButtons(c) {
-        var id = c.id;
-        var viewBtn = c.source === 'Site'
-          ? '<button class="link-btn" type="button" data-view-lead="' + escapeHtml(id) + '">Ver</button>'
-          : '';
-        return '<div class="actions">' +
-          viewBtn +
-          '<button class="link-btn" type="button" data-edit="' + escapeHtml(id) + '">Editar</button>' +
-          '<button class="link-btn danger" type="button" data-delete="' + escapeHtml(id) + '">Excluir</button>' +
-          '</div>';
-      }
-
-      function updateNavCounts() {
-        countSiteEl.textContent = String(countBySource('Site'));
-        countBobEl.textContent = String(countBySource('Bob'));
-        countManualEl.textContent = String(countBySource('Manual'));
-        countAllEl.textContent = String(contacts.length);
-      }
-
-      function setActiveView(view) {
-        if (!VIEW_META[view]) view = 'site';
-        activeView = view;
-        for (var i = 0; i < navButtons.length; i++) {
-          var btn = navButtons[i];
-          btn.classList.toggle('is-active', btn.getAttribute('data-view') === view);
-        }
-        var meta = VIEW_META[view];
-        pageTitleEl.textContent = meta.title;
-        pageLeadEl.textContent = meta.lead;
-        emptyMessageEl.textContent = meta.empty;
-        statVisibleLabelEl.textContent = meta.statLabel;
-        render();
-      }
-
-      function openLeadDetail(id) {
-        var item = null;
-        for (var i = 0; i < contacts.length; i++) {
-          if (contacts[i].id === id) { item = contacts[i]; break; }
-        }
-        if (!item) return;
-        detailTitle.textContent = item.company ? item.company : item.name;
-        detailBody.innerHTML =
-          '<div class="detail-row"><dt>Nome</dt><dd>' + escapeHtml(item.name) + '</dd></div>' +
-          '<div class="detail-row"><dt>Empresa</dt><dd>' + escapeHtml(item.company || '—') + '</dd></div>' +
-          '<div class="detail-row"><dt>WhatsApp</dt><dd>' + escapeHtml(formatPhone(item.phone)) + '</dd></div>' +
-          '<div class="detail-row"><dt>Projeto</dt><dd>' + escapeHtml(interestLabel(item.project_interest)) + '</dd></div>' +
-          '<div class="detail-row"><dt>Domínio e hospedagem</dt><dd>' + escapeHtml(hostingLabel(item.hosting_needs)) + '</dd></div>' +
-          '<div class="detail-row"><dt>Recebido em</dt><dd>' + escapeHtml(formatDate(item.created_at)) + '</dd></div>';
-        detailWa.href = waUrl(item.phone);
-        setModal(detailModal, true);
-      }
-
-      function closeDetail() {
-        setModal(detailModal, false);
-      }
-
-      function render() {
-        updateNavCounts();
-        totalEl.textContent = String(contacts.length);
-
-        var inView = contacts.filter(matchesView);
-        statVisibleEl.textContent = String(inView.length);
-
-        loadingEl.hidden = true;
-        errorEl.hidden = true;
-        emptyEl.hidden = true;
-        noneEl.hidden = true;
-        tableWrap.hidden = true;
-        cardsEl.hidden = true;
-
-        if (!contacts.length) {
-          emptyEl.hidden = false;
-          emptyAddBtn.hidden = false;
-          return;
-        }
-
-        if (!inView.length) {
-          emptyEl.hidden = false;
-          emptyAddBtn.hidden = false;
-          emptyMessageEl.textContent = VIEW_META[activeView].empty;
-          return;
-        }
-
-        var rows = filteredContacts();
-        if (!rows.length) {
-          noneEl.hidden = false;
-          return;
-        }
-
-        tableBody.innerHTML = rows.map(function (c) {
-          return '<tr>' +
-            '<td class="name">' + escapeHtml(c.name) + '</td>' +
-            '<td>' + escapeHtml(c.company ? textPreview(c.company, 40) : '—') + '</td>' +
-            '<td class="phone">' + escapeHtml(formatPhone(c.phone)) + '</td>' +
-            '<td>' + badgeHtml(c.source) + '</td>' +
-            '<td><span class="msg-preview" title="' + escapeHtml(briefingTitle(c)) + '">' + escapeHtml(briefingPreview(c)) + '</span></td>' +
-            '<td class="date">' + escapeHtml(formatDate(c.created_at)) + '</td>' +
-            '<td>' + actionButtons(c) + '</td>' +
-            '</tr>';
-        }).join('');
-
-        cardsEl.innerHTML = rows.map(function (c) {
-          var companyLine = c.company ? escapeHtml(c.company) + '<br>' : '';
-          return '<article class="card">' +
-            '<div class="card-top"><strong class="name">' + escapeHtml(c.name) + '</strong>' + badgeHtml(c.source) + '</div>' +
-            '<div class="card-meta">' + companyLine + escapeHtml(formatPhone(c.phone)) + '<br>' + escapeHtml(briefingPreview(c)) + '<br>' + escapeHtml(formatDate(c.created_at)) + '</div>' +
-            actionButtons(c) +
-            '</article>';
-        }).join('');
-
-        tableWrap.hidden = false;
-        cardsEl.hidden = false;
-      }
-
-      function api(method, body) {
-        return IWAuth.getSession().then(function (session) {
-          if (!session || !session.access_token) {
-            window.location.replace('/login/');
-            return null;
-          }
-          var opts = {
-            method: method,
-            headers: {
-              Accept: 'application/json',
-              Authorization: 'Bearer ' + session.access_token
-            }
-          };
-          if (body) {
-            opts.headers['Content-Type'] = 'application/json';
-            opts.body = JSON.stringify(body);
-          }
-          return fetch('/api/crm', opts);
-        }).then(function (res) {
-          if (!res) return null;
-          if (res.status === 401) {
-            window.location.replace('/login/');
-            return null;
-          }
-          return res;
-        });
-      }
-
-      function loadContacts() {
-        loadingEl.hidden = false;
-        errorEl.hidden = true;
-        emptyEl.hidden = true;
-        noneEl.hidden = true;
-        tableWrap.hidden = true;
-        cardsEl.hidden = true;
-
-        return api('GET').then(function (res) {
-          if (!res) return;
-          if (!res.ok) throw new Error('load');
-          return res.json();
-        }).then(function (data) {
-          if (!data) return;
-          contacts = Array.isArray(data) ? data : [];
-          render();
-        }).catch(function () {
-          console.error('CRM: não foi possível carregar os contatos.');
-          loadingEl.hidden = true;
-          errorEl.hidden = false;
-        });
-      }
-
-      function openCreate() {
-        editingId = null;
-        formTitle.textContent = 'Adicionar contato';
-        form.reset();
-        nameEl.value = '';
-        phoneEl.value = '';
-        hideFormError();
-        setModal(formModal, true);
-        nameEl.focus();
-      }
-
-      function openEdit(id) {
-        var item = null;
-        for (var i = 0; i < contacts.length; i++) {
-          if (contacts[i].id === id) { item = contacts[i]; break; }
-        }
-        if (!item) return;
-        editingId = id;
-        formTitle.textContent = 'Editar contato';
-        nameEl.value = item.name || '';
-        phoneEl.value = maskPhone(item.phone);
-        hideFormError();
-        setModal(formModal, true);
-        nameEl.focus();
-      }
-
-      function openDelete(id) {
-        deletingId = id;
-        setModal(deleteModal, true);
-      }
-
-      function closeForm() {
-        setModal(formModal, false);
-        editingId = null;
-        sending = false;
-        formSubmit.disabled = false;
-        formSubmit.textContent = 'Salvar';
-      }
-
-      function closeDelete() {
-        setModal(deleteModal, false);
-        deletingId = null;
-      }
-
-      logoutBtn.addEventListener('click', function () {
-        IWAuth.signOut();
-      });
-
-      for (var n = 0; n < navButtons.length; n++) {
-        navButtons[n].addEventListener('click', function () {
-          setActiveView(this.getAttribute('data-view'));
-        });
-      }
-
-      addBtn.addEventListener('click', openCreate);
-      emptyAddBtn.addEventListener('click', openCreate);
-
-      searchEl.addEventListener('input', function () {
-        query = searchEl.value || '';
-        render();
-      });
-
-      phoneEl.addEventListener('input', function () {
-        phoneEl.value = maskPhone(phoneEl.value);
-      });
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (sending) return;
-
-        var name = (nameEl.value || '').replace(/^\s+|\s+$/g, '');
-        var phone = digits(phoneEl.value);
-        if (!name) {
-          showFormError('Digite o nome.');
-          nameEl.focus();
-          return;
-        }
-        if (phone.length !== 11) {
-          showFormError('Digite um telefone válido.');
-          phoneEl.focus();
-          return;
-        }
-
-        sending = true;
-        hideFormError();
-        formSubmit.disabled = true;
-        formSubmit.textContent = 'Salvando...';
-
-        var creating = !editingId;
-        var req = editingId
-          ? api('PATCH', { id: editingId, name: name, phone: phone })
-          : api('POST', { name: name, phone: phone });
-
-        req.then(function (res) {
-          if (!res) return;
-          if (!res.ok) throw new Error('save');
-          return res.json().catch(function () { return null; });
-        }).then(function (saved) {
-          closeForm();
-          if (saved && saved.id && creating) {
-            var exists = false;
-            for (var i = 0; i < contacts.length; i++) {
-              if (contacts[i].id === saved.id) { exists = true; break; }
-            }
-            if (!exists) contacts.unshift(saved);
-            if (saved.source === 'Manual') setActiveView('manual');
-            else if (saved.source === 'Site') setActiveView('site');
-            else render();
-          }
-          return loadContacts();
-        }).catch(function () {
-          console.error('CRM: não foi possível salvar o contato.');
-          showFormError(editingId ? 'Não foi possível salvar as alterações.' : 'Não foi possível adicionar. Veja se a API na Vercel está publicada.');
-          sending = false;
-          formSubmit.disabled = false;
-          formSubmit.textContent = 'Salvar';
-        });
-      });
-
-      deleteConfirm.addEventListener('click', function () {
-        if (!deletingId || sending) return;
-        sending = true;
-        api('DELETE', { id: deletingId }).then(function (res) {
-          if (!res) return;
-          if (!res.ok) throw new Error('delete');
-          closeDelete();
-          sending = false;
-          return loadContacts();
-        }).catch(function () {
-          console.error('CRM: não foi possível excluir o contato.');
-          sending = false;
-        });
-      });
-
-      document.addEventListener('click', function (e) {
-        var t = e.target;
-        if (!t || !t.getAttribute) return;
-        var viewLeadId = t.getAttribute('data-view-lead');
-        var editId = t.getAttribute('data-edit');
-        var deleteId = t.getAttribute('data-delete');
-        var closeKind = t.getAttribute('data-close');
-        if (viewLeadId) openLeadDetail(viewLeadId);
-        if (editId) openEdit(editId);
-        if (deleteId) openDelete(deleteId);
-        if (closeKind === 'form') closeForm();
-        if (closeKind === 'delete') closeDelete();
-        if (closeKind === 'detail') closeDetail();
-      });
-
-      document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
-        if (formModal.classList.contains('is-open')) closeForm();
-        if (deleteModal.classList.contains('is-open')) closeDelete();
-        if (detailModal.classList.contains('is-open')) closeDetail();
-      });
-
-      IWAuth.requireAuth().then(function (session) {
-        if (!session) return;
-        document.documentElement.classList.remove('auth-pending');
-        setActiveView('site');
-        loadContacts();
-      });
-    })();
-  </script>
+  <script src="/js/crm-app.js"></script>
 </body>
 </html>

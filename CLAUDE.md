@@ -46,7 +46,9 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── conteudos/                    ← Hub + 8 artigos
 ├── projetos/                     ← Cases + case.css + case.js
 ├── assets/                       ← PNG originais + `.webp` (logo, portfólio, Bob, hero)
-├── api/                          ← contact.js, crm.js, public-config.js (Vercel)
+├── api/                          ← contact, crm, clients, finance, public-config (Vercel)
+├── api/lib/crm-auth.js
+├── js/crm-app.js
 ├── js/auth.js                    ← login/CRM
 ├── login/index.html              ← entrar + nova senha (link do e-mail)
 ├── login/esqueci-senha.html      ← recuperação por e-mail
@@ -58,6 +60,7 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 ├── .gitignore
 ├── scripts/                      ← validação opcional
 ├── docs/supabase-contacts-lead-fields.sql
+├── docs/supabase-crm-funnel-clients.sql
 ├── docs/supabase-auth-urls.md
 └── prints/                       ← uso interno, fora do sitemap
 ```
@@ -104,12 +107,14 @@ Guia de desenvolvimento do site institucional da **Identidade Web** (criação d
 - Honeypot `#site-contact-hp` (`name="website"`). CTA WhatsApp na coluna esquerda.
 - **Zoho removido**; não reintroduzir iframe.
 
-### CRM (`crm/index.html` + `api/crm.js`)
-- Acesso: `/login/` → `/crm/`. **Menu lateral:** Leads do site (padrão), Bob, Todos, Manual. Contadores por origem.
-- **Leads do site:** filtro `source === 'Site'`; botão **Ver** abre detalhe (empresa, projeto, domínio/hospedagem) + **Abrir WhatsApp**.
-- Tabela: Empresa, Briefing (interesse + hospedagem). Badges: **Bob**, **Site**, **Manual**. Cadastro manual só nas views Todos/Manual.
-- Formulário da home → `POST /api/contact` → mesma tabela `contacts` (origem **Site**).
-- Auth: `js/auth.js` → `GET /api/public-config` → Supabase Auth; rotas CRM exigem Bearer JWT.
+### CRM (`crm/index.html` + APIs)
+- Acesso: `/login/` → `/crm/`. **Menu:** Funil, Clientes, Financeiro.
+- **Funil:** leads em colunas por etapa; **origem** Site/Bob/Manual nos filtros (chips).
+- **Clientes:** `/api/clients` (nome, empresa, contato, domínio, validade, ferramentas).
+- **Financeiro:** `/api/finance` (cliente, mensal/anual, valor, data de pagamento).
+- Leads: `/api/crm`. Formulário da home → `POST /api/contact`, `source: Site`.
+- SQL: `docs/supabase-crm-funnel-clients.sql` e `docs/supabase-contacts-lead-fields.sql`.
+- Front: `js/crm-app.js`. Auth: JWT + `js/auth.js`.
 
 ### SEO técnico (raiz)
 - **`robots.txt`:** busca e bots de resposta/citação (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `Perplexity*`, `Claude*`) com `Allow: /`. **`Disallow: /api/`**. Bots de **treinamento** com `Disallow: /`: `GPTBot`, `Google-Extended`, `CCBot`, `anthropic-ai`, `Bytespider`.

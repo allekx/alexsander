@@ -10,7 +10,7 @@ var ALLOWED_ORIGINS = [
 
 var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var CONTACT_FIELDS_FULL =
-  'id,name,phone,source,company,project_interest,hosting_needs,message,created_at';
+  'id,name,phone,source,company,project_interest,hosting_needs,message,stage,created_at';
 var CONTACT_FIELDS_CORE = 'id,name,phone,source,created_at';
 
 function listContactsFromSupabase(endpoint, serviceKey) {
@@ -102,8 +102,22 @@ function publicContact(row) {
     project_interest: row.project_interest || '',
     hosting_needs: row.hosting_needs || '',
     message: row.message || '',
+    stage: row.stage || 'novo',
     created_at: row.created_at
   };
+}
+
+var STAGES = {
+  novo: true,
+  contato: true,
+  proposta: true,
+  ganho: true,
+  perdido: true
+};
+
+function validateStage(value) {
+  if (typeof value !== 'string' || !STAGES[value]) return null;
+  return value;
 }
 
 function validateName(value) {
@@ -261,24 +275,40 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'PATCH') {
-      var nextName = validateName(data.name);
-      var nextPhone = validatePhone(data.phone);
-      if (!nextName) {
-        sendJson(res, 400, { error: 'Nome é obrigatório.' });
-        return;
+      var patchBody = {};
+      if (data.name !== undefined) {
+        var nextName = validateName(data.name);
+        if (!nextName) {
+          sendJson(res, 400, { error: 'Nome é obrigatório.' });
+          return;
+        }
+        patchBody.name = nextName;
       }
-      if (!nextPhone) {
-        sendJson(res, 400, { error: 'Telefone inválido.' });
+      if (data.phone !== undefined) {
+        var nextPhone = validatePhone(data.phone);
+        if (!nextPhone) {
+          sendJson(res, 400, { error: 'Telefone inválido.' });
+          return;
+        }
+        patchBody.phone = nextPhone;
+      }
+      if (data.stage !== undefined) {
+        var nextStage = validateStage(data.stage);
+        if (!nextStage) {
+          sendJson(res, 400, { error: 'Etapa inválida.' });
+          return;
+        }
+        patchBody.stage = nextStage;
+      }
+      if (!Object.keys(patchBody).length) {
+        sendJson(res, 400, { error: 'Nada para atualizar.' });
         return;
       }
 
       var patchRes = await fetch(endpoint + '?id=eq.' + encodeURIComponent(id), {
         method: 'PATCH',
         headers: serviceHeaders(serviceKey, 'return=representation'),
-        body: JSON.stringify({
-          name: nextName,
-          phone: nextPhone
-        })
+        body: JSON.stringify(patchBody)
       });
       if (!patchRes.ok) {
         var patchDetail = await patchRes.text();
