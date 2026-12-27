@@ -472,7 +472,7 @@
   <main class="app-main">
   <div class="wrap">
     <h1 class="page-title" id="page-title">Leads do site</h1>
-    <p class="page-lead" id="page-lead">Pessoas que preencheram o formulário na home</p>
+    <p class="page-lead" id="page-lead">Formulário da home</p>
 
     <div class="stats-row">
       <div class="stat">
@@ -494,7 +494,6 @@
       <div class="state" id="state-loading">Carregando contatos...</div>
       <div class="state" id="state-error" hidden>
         <p>Não foi possível carregar os contatos.</p>
-        <p style="font-size:0.88rem;margin-top:0.5rem">Confira se a API está no ar na Vercel (<code>/api/crm</code>) e se o Supabase tem a tabela <code>contacts</code>.</p>
       </div>
       <div class="state" id="state-empty" hidden>
         <p id="empty-message">Nenhum lead do site ainda.</p>
@@ -585,26 +584,26 @@
       var VIEW_META = {
         site: {
           title: 'Leads do site',
-          lead: 'Pessoas que preencheram o formulário na home',
-          empty: 'Nenhum lead do site ainda. Quando alguém enviar o formulário, aparece aqui.',
+          lead: 'Formulário da home',
+          empty: 'Nenhum lead do site ainda.',
           statLabel: 'Leads do site'
         },
         bob: {
-          title: 'Contatos do Bob',
-          lead: 'Nome e WhatsApp capturados pelo assistente na home',
-          empty: 'O Bob ainda não registrou contatos.',
-          statLabel: 'Contatos do Bob'
+          title: 'Bob',
+          lead: 'Assistente na home',
+          empty: 'Nenhum contato do Bob ainda.',
+          statLabel: 'Bob'
         },
         all: {
-          title: 'Todos os contatos',
-          lead: 'Site, Bob e cadastros manuais',
-          empty: 'Você ainda não possui contatos.',
+          title: 'Todos',
+          lead: 'Todas as origens',
+          empty: 'Nenhum contato ainda.',
           statLabel: 'Nesta lista'
         },
         manual: {
-          title: 'Contatos manuais',
-          lead: 'Cadastrados por você no CRM',
-          empty: 'Nenhum contato manual.',
+          title: 'Manual',
+          lead: 'Cadastro no CRM',
+          empty: 'Nenhum contato manual ainda.',
           statLabel: 'Manuais'
         }
       };
@@ -873,11 +872,7 @@
         if (!inView.length) {
           emptyEl.hidden = false;
           emptyAddBtn.hidden = false;
-          if (contacts.length && activeView !== 'all') {
-            emptyMessageEl.textContent =
-              VIEW_META[activeView].empty +
-              ' Você tem ' + contacts.length + ' contato(s) no CRM. Abra Todos ou Manual no menu.';
-          }
+          emptyMessageEl.textContent = VIEW_META[activeView].empty;
           return;
         }
 
