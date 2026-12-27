@@ -79,7 +79,7 @@ function serviceHeaders(serviceKey, prefer) {
   return headers;
 }
 
-async function validateAccessToken(supabaseUrl, serviceKey, token) {
+async function fetchAuthUser(supabaseUrl, serviceKey, token) {
   var response = await fetch(restUrl(supabaseUrl, '/auth/v1/user'), {
     method: 'GET',
     headers: {
@@ -87,7 +87,8 @@ async function validateAccessToken(supabaseUrl, serviceKey, token) {
       Authorization: 'Bearer ' + token
     }
   });
-  return response.ok;
+  if (!response.ok) return null;
+  return response.json();
 }
 
 async function requireCrmAuth(req, res) {
@@ -110,9 +111,10 @@ async function requireCrmAuth(req, res) {
     sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
     return null;
   }
+  var user = null;
   try {
-    var isAuthed = await validateAccessToken(supabaseUrl, serviceKey, token);
-    if (!isAuthed) {
+    user = await fetchAuthUser(supabaseUrl, serviceKey, token);
+    if (!user || !user.id) {
       unauthorized(res);
       return null;
     }
@@ -121,7 +123,7 @@ async function requireCrmAuth(req, res) {
     sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
     return null;
   }
-  return { supabaseUrl: supabaseUrl, serviceKey: serviceKey };
+  return { supabaseUrl: supabaseUrl, serviceKey: serviceKey, user: user };
 }
 
 function validateId(value) {

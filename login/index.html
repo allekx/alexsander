@@ -5,8 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0A2540" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('iw-theme');
+        if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <title>Entrar | Identidade Web</title>
   <link rel="icon" type="image/png" href="/assets/logo%20identidade%20web.png" />
+  <link rel="stylesheet" href="/js/theme.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
@@ -20,6 +31,19 @@
       --line: #E2E8F0;
       --bg: #F8FAFC;
       --error: #B42318;
+      --on-accent: #FFFFFF;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --navy: #E8EEF4;
+      --accent: #60A5FA;
+      --accent-hover: #3B82F6;
+      --white: #121A28;
+      --muted: #94A3B8;
+      --line: #243044;
+      --bg: #0B1220;
+      --error: #F87171;
+      --on-accent: #FFFFFF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { min-height: 100%; }
@@ -107,7 +131,7 @@
       border: 0;
       border-radius: 999px;
       background: var(--accent);
-      color: var(--white);
+      color: var(--on-accent);
       font: 600 0.95rem/1 Inter, system-ui, sans-serif;
       cursor: pointer;
     }
@@ -128,9 +152,22 @@
       line-height: 1.5;
     }
     .is-hidden { display: none !important; }
+    html[data-theme="dark"] input {
+      background: #0F1726;
+      color: var(--navy);
+    }
   </style>
 </head>
 <body>
+  <button type="button" class="theme-toggle theme-toggle--float" data-theme-toggle aria-pressed="false" aria-label="Ativar modo escuro">
+    <span class="theme-toggle-sun" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </span>
+    <span class="theme-toggle-knob" aria-hidden="true"></span>
+    <span class="theme-toggle-moon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3z"/></svg>
+    </span>
+  </button>
   <main class="wrap">
     <form class="card" id="login-form" novalidate>
       <div class="brand">
@@ -165,6 +202,7 @@
     </form>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>
+  <script src="/js/theme.js"></script>
   <script src="/js/auth.js"></script>
   <script>
     (function () {

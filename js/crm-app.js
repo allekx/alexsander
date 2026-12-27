@@ -16,7 +16,9 @@
     clients: [],
     billing: [],
     query: '',
-    sending: false
+    sending: false,
+    gcalConnected: false,
+    gcalEmail: ''
   };
 
   var els = {};
@@ -38,11 +40,150 @@
     return d.length === 11 ? maskPhone(d) : (d || '—');
   }
 
+  var DOMAIN_ALERT_DAYS = 30;
+
+  function parseISODate(value) {
+    var m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function toISODate(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function addDaysISO(value, days) {
+    var d = parseISODate(value);
+    if (!d) return '';
+    d.setDate(d.getDate() + days);
+    return toISODate(d);
+  }
+
+  function daysUntil(value) {
+    var d = parseISODate(value);
+    if (!d) return null;
+    var today = new Date();
+    today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return Math.round((d.getTime() - today.getTime()) / 86400000);
+  }
+
   function formatDate(value) {
     if (!value) return '—';
-    var d = new Date(value);
-    if (isNaN(d.getTime())) return String(value);
-    return d.toLocaleDateString('pt-BR');
+    var d = parseISODate(String(value).slice(0, 10));
+    if (d) return d.toLocaleDateString('pt-BR');
+    var fallback = new Date(value);
+    if (isNaN(fallback.getTime())) return String(value);
+    return fallback.toLocaleDateString('pt-BR');
+  }
+
+  function expiryTone(days) {
+    if (days === null || days > DOMAIN_ALERT_DAYS) return '';
+    if (days < 0) return 'expired';
+    if (days <= 7) return 'soon';
+    return 'warn';
+  }
+
+  function expiryLabel(days) {
+    if (days === null) return '';
+    if (days < 0) return 'Venceu há ' + Math.abs(days) + ' dia' + (Math.abs(days) === 1 ? '' : 's');
+    if (days === 0) return 'Vence hoje';
+    if (days === 1) return 'Vence amanhã';
+    return 'Vence em ' + days + ' dias';
+  }
+
+  function clientsWithDomainDate() {
+    return state.clients.filter(function (c) { return !!c.domain_expires_on; });
+  }
+
+  function domainAlerts() {
+    return clientsWithDomainDate().map(function (c) {
+      var days = daysUntil(c.domain_expires_on);
+      return { client: c, days: days, tone: expiryTone(days) };
+    }).filter(function (item) {
+      return item.days !== null && item.days <= DOMAIN_ALERT_DAYS;
+    }).sort(function (a, b) { return a.days - b.days; });
+  }
+
+  function domainEventTitle(c) {
+    return 'Renovar domínio' + (c.domain ? ': ' + c.domain : '') + (c.name ? ' (' + c.name + ')' : '');
+  }
+
+  function domainEventDetails(c) {
+    return 'Cliente: ' + (c.name || '') +
+      '\nEmpresa: ' + (c.company || '—') +
+      '\nDomínio: ' + (c.domain || '—') +
+      '\nValidade: ' + formatDate(c.domain_expires_on) +
+      '\n\nIdentidade Web. Depois de salvar no Google Agenda, ligue o aviso no celular. Se o Agenda estiver no WhatsApp, o lembrete chega por lá.';
+  }
+
+  function googleCalendarUrl(c) {
+    var start = String(c.domain_expires_on).replace(/-/g, '');
+    var end = addDaysISO(c.domain_expires_on, 1).replace(/-/g, '');
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+      '&text=' + encodeURIComponent(domainEventTitle(c)) +
+      '&dates=' + start + '/' + end +
+      '&details=' + encodeURIComponent(domainEventDetails(c)) +
+      '&ctz=America/Manaus';
+  }
+
+  function icsEscape(value) {
+    return String(value || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/\n/g, '\\n')
+      .replace(/,/g, '\\,')
+      .replace(/;/g, '\\;');
+  }
+
+  function icsStamp() {
+    var n = new Date();
+    return n.getUTCFullYear() +
+      pad2(n.getUTCMonth() + 1) +
+      pad2(n.getUTCDate()) + 'T' +
+      pad2(n.getUTCHours()) +
+      pad2(n.getUTCMinutes()) +
+      pad2(n.getUTCSeconds()) + 'Z';
+  }
+
+  function veventForClient(c) {
+    var start = String(c.domain_expires_on).replace(/-/g, '');
+    var end = addDaysISO(c.domain_expires_on, 1).replace(/-/g, '');
+    var uid = String(c.id || start) + '-dominio@identidadeweb.com';
+    return 'BEGIN:VEVENT\n' +
+      'UID:' + uid + '\n' +
+      'DTSTAMP:' + icsStamp() + '\n' +
+      'DTSTART;VALUE=DATE:' + start + '\n' +
+      'DTEND;VALUE=DATE:' + end + '\n' +
+      'SUMMARY:' + icsEscape(domainEventTitle(c)) + '\n' +
+      'DESCRIPTION:' + icsEscape(domainEventDetails(c)) + '\n' +
+      'BEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:Domínio vence em 30 dias\nTRIGGER:-P30D\nEND:VALARM\n' +
+      'BEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:Domínio vence em 14 dias\nTRIGGER:-P14D\nEND:VALARM\n' +
+      'BEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:Domínio vence em 7 dias\nTRIGGER:-P7D\nEND:VALARM\n' +
+      'BEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:Domínio vence amanhã\nTRIGGER:-P1D\nEND:VALARM\n' +
+      'END:VEVENT\n';
+  }
+
+  function downloadDomainIcs(list) {
+    var events = (list || []).filter(function (c) { return c.domain_expires_on; }).map(veventForClient).join('');
+    if (!events) return;
+    var ics = 'BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Identidade Web//CRM//PT-BR\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n' +
+      events + 'END:VCALENDAR\n';
+    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'dominios-identidade-web.ics';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function openGoogleCalendar(c) {
+    if (!c || !c.domain_expires_on) return;
+    window.open(googleCalendarUrl(c), '_blank', 'noopener');
   }
 
   function formatMoney(value) {
@@ -183,7 +324,14 @@
         '<td>' + escapeHtml(c.company || '—') + '</td>' +
         '<td>' + escapeHtml(formatPhone(c.contact_phone) !== '—' ? formatPhone(c.contact_phone) : (c.contact_email || '—')) + '</td>' +
         '<td>' + escapeHtml(c.domain || '—') + '</td>' +
-        '<td>' + escapeHtml(formatDate(c.domain_expires_on)) + '</td>' +
+        '<td>' + escapeHtml(formatDate(c.domain_expires_on)) +
+        (function () {
+          var days = daysUntil(c.domain_expires_on);
+          var tone = expiryTone(days);
+          if (!tone) return '';
+          return ' <span class="exp-tag is-' + tone + '">' + escapeHtml(expiryLabel(days)) + '</span>';
+        })() +
+        '</td>' +
         '<td><span class="msg-preview" title="' + escapeHtml(c.tools) + '">' + escapeHtml(c.tools || '—') + '</span></td>' +
         '<td><button type="button" class="link-btn" data-edit-client="' + escapeHtml(c.id) + '">Editar</button> ' +
         '<button type="button" class="link-btn danger" data-delete-client="' + escapeHtml(c.id) + '">Excluir</button></td>' +
@@ -246,6 +394,126 @@
       { label: 'Bob', count: countBy(state.contacts, 'source', 'Bob'), bar: 'bar-bob' },
       { label: 'Manual', count: countBy(state.contacts, 'source', 'Manual'), bar: 'bar-manual' }
     ], leads);
+    if (els.dashDomains) {
+      var alerts = domainAlerts();
+      if (!alerts.length) {
+        els.dashDomains.innerHTML = '<p class="state" style="padding:0">Nenhum domínio vence nos próximos 30 dias.</p>';
+      } else {
+        els.dashDomains.innerHTML = alerts.map(function (item) {
+          var c = item.client;
+          return '<p style="margin:0 0 0.7rem;font-size:0.9rem;line-height:1.45">' +
+            '<strong>' + escapeHtml(c.domain || c.name) + '</strong> ' +
+            '<span class="exp-tag is-' + item.tone + '">' + escapeHtml(expiryLabel(item.days)) + '</span><br>' +
+            '<span style="color:var(--muted);font-size:0.82rem">' + escapeHtml(formatDate(c.domain_expires_on)) +
+            ' · ' + escapeHtml(c.name) + '</span></p>';
+        }).join('');
+      }
+    }
+  }
+
+  function gcalMessageFromQuery() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var gcal = params.get('gcal');
+      if (!gcal) return '';
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      if (gcal === 'ok') return 'Google Agenda conectado.';
+      if (gcal === 'denied') return 'Conexão com o Google Agenda cancelada.';
+      if (gcal === 'sql') return 'Rode o SQL docs/supabase-google-calendar.sql no Supabase.';
+      if (gcal === 'config') return 'Faltam GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET na Vercel.';
+      return 'Não foi possível conectar o Google Agenda.';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function loadGcalStatus() {
+    return api('/api/google/calendar/account', 'GET').then(function (res) {
+      if (!res || !res.ok) {
+        state.gcalConnected = false;
+        state.gcalEmail = '';
+        return;
+      }
+      return res.json().then(function (data) {
+        state.gcalConnected = !!(data && data.connected);
+        state.gcalEmail = data && data.email ? data.email : '';
+      });
+    }).catch(function () {
+      state.gcalConnected = false;
+      state.gcalEmail = '';
+    });
+  }
+
+  function startGoogleConnect() {
+    api('/api/google/calendar/connect', 'GET').then(function (res) {
+      return res ? res.json().then(function (data) {
+        return { ok: res.ok, data: data };
+      }) : null;
+    }).then(function (out) {
+      if (out && out.ok && out.data && out.data.url) {
+        window.location.href = out.data.url;
+        return;
+      }
+      window.alert((out && out.data && out.data.error) || 'Não foi possível iniciar o Google Agenda.');
+    }).catch(function () {
+      window.alert('Não foi possível iniciar o Google Agenda.');
+    });
+  }
+
+  function pushToGoogleAgenda(list) {
+    var items = (list || []).filter(function (c) { return c && c.domain_expires_on; }).map(function (c) {
+      return {
+        name: c.name,
+        company: c.company,
+        domain: c.domain,
+        domain_expires_on: c.domain_expires_on
+      };
+    });
+    if (!items.length) return Promise.resolve(false);
+    return api('/api/google/calendar/account', 'POST', items.length === 1 ? items[0] : { items: items }).then(function (res) {
+      return !!(res && res.ok);
+    });
+  }
+
+  function renderNotifs() {
+    var alerts = domainAlerts();
+    var n = alerts.length;
+    if (els.notifBadge) {
+      els.notifBadge.hidden = n === 0;
+      els.notifBadge.textContent = n > 9 ? '9+' : String(n);
+    }
+    if (els.notifToggle) {
+      els.notifToggle.setAttribute('aria-label', n
+        ? (n + ' aviso' + (n === 1 ? '' : 's') + ' de domínio')
+        : 'Avisos de domínio');
+    }
+    if (els.notifIcs) {
+      els.notifIcs.textContent = state.gcalConnected ? 'Sincronizar' : 'Conectar';
+    }
+    if (els.notifHint) {
+      els.notifHint.textContent = state.gcalConnected
+        ? ('Conectado' + (state.gcalEmail ? ' (' + state.gcalEmail + ')' : '') + '. Sincronizar cria os vencimentos na sua agenda. O Google Agenda avisa no celular e no WhatsApp, se estiver ligado.')
+        : 'Conecte o Google Agenda. A URL de retorno do sistema é https://www.identidadeweb.com/api/google/calendar/callback';
+    }
+    if (!els.notifList) return;
+    if (!n) {
+      els.notifList.innerHTML = '<p class="state" style="padding:0.4rem 0 0">Nenhum domínio a vencer agora.</p>';
+      return;
+    }
+    els.notifList.innerHTML = alerts.map(function (item) {
+      var c = item.client;
+      return '<article class="notif-item">' +
+        '<strong>' + escapeHtml(c.domain || c.name) + '</strong>' +
+        ' <span class="exp-tag is-' + item.tone + '">' + escapeHtml(expiryLabel(item.days)) + '</span>' +
+        '<p>' + escapeHtml(c.name) + (c.company ? ' · ' + escapeHtml(c.company) : '') +
+        ' · ' + escapeHtml(formatDate(c.domain_expires_on)) + '</p>' +
+        '<div class="notif-item-actions">' +
+        '<button type="button" class="link-btn" data-gcal="' + escapeHtml(c.id) + '">Google Agenda</button>' +
+        '<button type="button" class="link-btn" data-edit-client="' + escapeHtml(c.id) + '">Cliente</button>' +
+        '</div></article>';
+    }).join('');
   }
 
   function renderFinance() {
@@ -269,6 +537,7 @@
     if (state.module === 'funnel') renderFunnel();
     if (state.module === 'clients') renderClients();
     if (state.module === 'finance') renderFinance();
+    renderNotifs();
     if (els.countLeads) els.countLeads.textContent = String(state.contacts.length);
     if (els.countClients) els.countClients.textContent = String(state.clients.length);
   }
@@ -285,7 +554,7 @@
       state.billing = Array.isArray(data[2]) ? data[2] : [];
       els.globalLoading.hidden = true;
       els.globalError.hidden = true;
-      render();
+      return loadGcalStatus().then(function () { render(); });
     }).catch(function () {
       els.globalLoading.hidden = true;
       els.globalError.hidden = false;
@@ -361,9 +630,41 @@
     document.getElementById('add-client-btn').addEventListener('click', function () {
       els.clientForm.reset();
       els.clientId.value = '';
+      if (els.clientGcal) els.clientGcal.checked = true;
       els.clientModalTitle.textContent = 'Novo cliente';
       setModal(els.clientModal, true);
     });
+
+    function setNotifOpen(open) {
+      if (!els.notifPanel || !els.notifToggle) return;
+      els.notifPanel.hidden = !open;
+      els.notifToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    if (els.notifToggle && els.notifPanel) {
+      els.notifToggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setNotifOpen(!!els.notifPanel.hidden);
+      });
+    }
+    if (els.notifIcs) {
+      els.notifIcs.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!state.gcalConnected) {
+          startGoogleConnect();
+          return;
+        }
+        var list = clientsWithDomainDate();
+        if (!list.length) {
+          window.alert('Nenhum cliente com validade de domínio.');
+          return;
+        }
+        pushToGoogleAgenda(list).then(function (ok) {
+          window.alert(ok ? 'Eventos enviados ao Google Agenda.' : 'Não foi possível sincronizar. Conecte o Google Agenda de novo.');
+        });
+      });
+    }
 
     document.getElementById('add-finance-btn').addEventListener('click', function () {
       fillClientSelect(els.financeClient);
@@ -409,9 +710,26 @@
       };
       if (id) payload.id = id;
       state.sending = true;
+      var addToGcal = !!(els.clientGcal && els.clientGcal.checked && payload.domain_expires_on);
       api('/api/clients', id ? 'PATCH' : 'POST', payload).then(function (res) {
         if (!res || !res.ok) throw new Error('fail');
         setModal(els.clientModal, false);
+        if (addToGcal) {
+          var eventClient = {
+            id: id || '',
+            name: payload.name,
+            company: payload.company,
+            domain: payload.domain,
+            domain_expires_on: payload.domain_expires_on
+          };
+          if (state.gcalConnected) {
+            pushToGoogleAgenda([eventClient]).then(function (ok) {
+              if (!ok) openGoogleCalendar(eventClient);
+            });
+          } else {
+            openGoogleCalendar(eventClient);
+          }
+        }
         return loadAll();
       }).catch(function () {
         els.clientFormError.textContent = 'Não foi possível salvar.';
@@ -443,7 +761,30 @@
 
     document.addEventListener('click', function (e) {
       var t = e.target;
-      if (!t || !t.getAttribute) return;
+      if (!t) return;
+      if (els.notifPanel && !els.notifPanel.hidden) {
+        if (!t.closest || !t.closest('.notif-wrap')) {
+          setNotifOpen(false);
+        }
+      }
+      if (typeof t.getAttribute !== 'function') return;
+      var gcalEl = t.closest ? t.closest('[data-gcal]') : null;
+      var gcalId = gcalEl ? gcalEl.getAttribute('data-gcal') : t.getAttribute('data-gcal');
+      if (gcalId) {
+        var gClient = null;
+        for (var gi = 0; gi < state.clients.length; gi++) {
+          if (state.clients[gi].id === gcalId) { gClient = state.clients[gi]; break; }
+        }
+        if (gClient) {
+          if (state.gcalConnected) {
+            pushToGoogleAgenda([gClient]).then(function (ok) {
+              if (!ok) openGoogleCalendar(gClient);
+            });
+          } else {
+            openGoogleCalendar(gClient);
+          }
+        }
+      }
       var close = t.getAttribute('data-close');
       if (close === 'detail') setModal(els.detailModal, false);
       if (close === 'lead') setModal(els.leadModal, false);
@@ -470,7 +811,10 @@
         els.clientDomain.value = c.domain;
         els.clientDomainExp.value = c.domain_expires_on || '';
         els.clientTools.value = c.tools;
+        if (els.clientGcal) els.clientGcal.checked = false;
         els.clientModalTitle.textContent = 'Editar cliente';
+        setNotifOpen(false);
+        setModule('clients');
         setModal(els.clientModal, true);
       }
       var delClient = t.getAttribute('data-delete-client');
@@ -552,6 +896,13 @@
     els.dashKpis = document.getElementById('dash-kpis');
     els.dashFunnel = document.getElementById('dash-funnel');
     els.dashOrigin = document.getElementById('dash-origin');
+    els.dashDomains = document.getElementById('dash-domains');
+    els.notifToggle = document.getElementById('notif-toggle');
+    els.notifPanel = document.getElementById('notif-panel');
+    els.notifBadge = document.getElementById('notif-badge');
+    els.notifList = document.getElementById('notif-list');
+    els.notifIcs = document.getElementById('notif-ics');
+    els.notifHint = document.querySelector('.notif-hint');
     els.search = document.getElementById('search');
     els.funnelToolbar = document.getElementById('funnel-toolbar');
     els.funnelBoard = document.getElementById('funnel-board');
@@ -587,6 +938,7 @@
     els.clientTools = document.getElementById('client-tools');
     els.clientModalTitle = document.getElementById('client-modal-title');
     els.clientFormError = document.getElementById('client-form-error');
+    els.clientGcal = document.getElementById('client-gcal');
     els.financeModal = document.getElementById('finance-modal');
     els.financeForm = document.getElementById('finance-form');
     els.financeId = document.getElementById('finance-id');
@@ -604,6 +956,9 @@
     cacheEls();
     bindEvents();
     setModule('dashboard');
-    loadAll();
+    var gcalNote = gcalMessageFromQuery();
+    loadAll().then(function () {
+      if (gcalNote) window.alert(gcalNote);
+    });
   });
 })();

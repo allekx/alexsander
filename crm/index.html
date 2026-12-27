@@ -5,8 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0A2540" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('iw-theme');
+        if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <title>CRM | Identidade Web</title>
   <link rel="icon" type="image/png" href="/assets/logo%20identidade%20web.png" />
+  <link rel="stylesheet" href="/js/theme.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
@@ -25,6 +36,36 @@
       --bob-text: #1D4ED8;
       --manual-bg: #F1F5F9;
       --manual-text: #334155;
+      --hover: #F1F5F9;
+      --nav-active: #EFF6FF;
+      --nav-active-text: #1d4ed8;
+      --th-bg: #F8FAFC;
+      --input-bg: #FFFFFF;
+      --track: #EEF2F7;
+      --on-accent: #FFFFFF;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --navy: #E8EEF4;
+      --accent: #60A5FA;
+      --accent-hover: #3B82F6;
+      --white: #121A28;
+      --bg: #0B1220;
+      --muted: #94A3B8;
+      --text: #CBD5E1;
+      --line: #243044;
+      --error: #F87171;
+      --bob-bg: #163A5F;
+      --bob-text: #93C5FD;
+      --manual-bg: #1E293B;
+      --manual-text: #E2E8F0;
+      --hover: #1A2436;
+      --nav-active: #163258;
+      --nav-active-text: #93C5FD;
+      --th-bg: #0F1726;
+      --input-bg: #0F1726;
+      --track: #1E293B;
+      --on-accent: #FFFFFF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html.auth-pending body { visibility: hidden; }
@@ -35,7 +76,7 @@
       min-height: 100vh;
     }
     body.modal-open { overflow: hidden; }
-    button, input { font-family: inherit; }
+    button, input, select, textarea { font-family: inherit; }
     .bar { height: 3px; background: var(--accent); }
     .top {
       display: flex;
@@ -45,6 +86,9 @@
       padding: 0.85rem 1.25rem;
       background: var(--white);
       border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 80;
     }
     .brand { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
     .brand img { height: 36px; width: auto; display: block; }
@@ -59,7 +103,7 @@
     .crm-label {
       padding: 0.2rem 0.55rem;
       border-radius: 999px;
-      background: #EFF6FF;
+      background: var(--nav-active);
       color: var(--accent);
       font-size: 0.72rem;
       font-weight: 700;
@@ -78,14 +122,14 @@
     #logout:hover { border-color: var(--accent); color: var(--accent); }
     .app-shell {
       display: grid;
-      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-columns: 232px minmax(0, 1fr);
       min-height: calc(100vh - 3px - 57px);
       align-items: start;
     }
     .side-nav {
       position: sticky;
       top: 0;
-      padding: 1.25rem 0.75rem 2rem 1rem;
+      padding: 1.35rem 0.9rem 2rem;
       border-right: 1px solid var(--line);
       background: var(--white);
       min-height: calc(100vh - 3px - 57px);
@@ -93,10 +137,15 @@
     .side-nav-label {
       font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
-      padding: 0 0.65rem 0.5rem;
+      padding: 0 0.7rem 0.45rem;
+    }
+    .side-nav-label--gap {
+      margin-top: 1.15rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--line);
     }
     .nav-item {
       display: flex;
@@ -104,8 +153,8 @@
       justify-content: space-between;
       gap: 0.5rem;
       width: 100%;
-      padding: 0.65rem 0.75rem;
-      margin-bottom: 0.2rem;
+      padding: 0.7rem 0.8rem;
+      margin-bottom: 0.28rem;
       border: 0;
       border-radius: 10px;
       background: transparent;
@@ -115,10 +164,10 @@
       text-decoration: none;
       cursor: pointer;
     }
-    .nav-item:hover { background: #F1F5F9; }
+    .nav-item:hover { background: var(--hover); }
     .nav-item.is-active {
-      background: #EFF6FF;
-      color: #1d4ed8;
+      background: var(--nav-active);
+      color: var(--nav-active-text);
     }
     .nav-count {
       font-size: 0.75rem;
@@ -130,13 +179,30 @@
     }
     .nav-item.is-active .nav-count {
       background: rgba(59, 130, 246, 0.2);
-      color: #1d4ed8;
+      color: var(--nav-active-text);
     }
     .app-main { min-width: 0; }
     .wrap {
-      max-width: 1100px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 3rem;
+      padding: 1.75rem 1.5rem 3rem;
+    }
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+    .page-head .page-title { margin-bottom: 0.2rem; }
+    .page-head .page-lead { margin-bottom: 0; }
+    .filter-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.45rem;
     }
     .stats-row {
       display: flex;
@@ -151,7 +217,7 @@
       letter-spacing: -0.03em;
       margin-bottom: 0.3rem;
     }
-    .page-lead { color: var(--muted); margin-bottom: 1.5rem; }
+    .page-lead { color: var(--muted); margin-bottom: 1.25rem; font-size: 0.95rem; }
     .stat {
       display: inline-flex;
       flex-direction: column;
@@ -174,7 +240,7 @@
       display: flex;
       gap: 0.75rem;
       align-items: center;
-      margin-bottom: 1rem;
+      margin-bottom: 1.15rem;
       flex-wrap: wrap;
     }
     .search {
@@ -186,7 +252,7 @@
       padding: 0 0.95rem;
       font-size: 16px;
       color: var(--navy);
-      background: var(--white);
+      background: var(--input-bg);
       outline: none;
     }
     .search:focus {
@@ -202,14 +268,14 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .btn-primary { background: var(--accent); color: var(--white); }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-ghost {
       background: var(--white);
       color: var(--navy);
       border: 1px solid var(--line);
     }
-    .btn-danger { background: #DC2626; color: var(--white); }
+    .btn-danger { background: #DC2626; color: var(--on-accent); }
     .btn:disabled { opacity: 0.7; cursor: wait; }
     .panel {
       background: var(--white);
@@ -238,7 +304,7 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      background: #F8FAFC;
+      background: var(--th-bg);
     }
     tbody tr:last-child td { border-bottom: 0; }
     .name { font-weight: 600; color: var(--navy); }
@@ -254,7 +320,7 @@
     }
     .badge-bob { background: var(--bob-bg); color: var(--bob-text); }
     .badge-manual { background: var(--manual-bg); color: var(--manual-text); }
-    .badge-site { background: rgba(59, 130, 246, 0.15); color: #1d4ed8; }
+    .badge-site { background: rgba(59, 130, 246, 0.15); color: var(--nav-active-text); }
     .msg-preview {
       max-width: 14rem;
       white-space: nowrap;
@@ -314,20 +380,28 @@
       max-width: 420px;
       background: var(--white);
       border-radius: 16px;
-      padding: 1.4rem 1.25rem 1.25rem;
+      padding: 1.65rem 1.4rem 1.35rem;
       box-shadow: 0 20px 50px rgba(10, 37, 64, 0.18);
     }
     .dialog h2 {
       font-family: Sora, sans-serif;
       font-size: 1.2rem;
-      margin-bottom: 0.35rem;
+      margin-bottom: 1.1rem;
+      padding-right: 2rem;
     }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem 1rem;
+    }
+    .field-grid .field { margin-bottom: 0; }
+    .field-grid .field--full { grid-column: 1 / -1; }
     .dialog .hint {
       color: var(--muted);
       font-size: 0.9rem;
       margin-bottom: 1.1rem;
     }
-    .field { margin-bottom: 0.9rem; }
+    .field { margin-bottom: 1rem; }
     label {
       display: block;
       font-size: 0.82rem;
@@ -342,6 +416,7 @@
       padding: 0 0.85rem;
       font-size: 16px;
       color: var(--navy);
+      background: var(--input-bg);
       outline: none;
     }
     .dialog input:focus {
@@ -360,9 +435,9 @@
       display: flex;
       justify-content: flex-end;
       gap: 0.6rem;
-      margin-top: 0.4rem;
+      margin-top: 1.15rem;
     }
-    .dialog--wide { max-width: 480px; }
+    .dialog--wide { max-width: 520px; }
     .detail-grid {
       display: grid;
       gap: 0.85rem;
@@ -389,12 +464,12 @@
       height: 46px;
       border-radius: 999px;
       background: #16a34a;
-      color: var(--white);
+      color: var(--on-accent);
       font: 600 0.92rem/1 Inter, system-ui, sans-serif;
       text-decoration: none;
     }
     .wa-open:hover { background: #15803d; }
-    .origin-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .origin-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.1rem; }
     .chip {
       height: 36px;
       padding: 0 0.85rem;
@@ -405,20 +480,20 @@
       font: 600 0.82rem/1 Inter, system-ui, sans-serif;
       cursor: pointer;
     }
-    .chip.is-active { border-color: var(--accent); background: #EFF6FF; color: #1d4ed8; }
+    .chip.is-active { border-color: var(--accent); background: var(--nav-active); color: var(--nav-active-text); }
     .funnel-board {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 0.65rem;
+      gap: 0.8rem;
       overflow-x: auto;
       padding-bottom: 0.5rem;
     }
     .funnel-col {
-      min-width: 170px;
-      background: #F8FAFC;
+      min-width: 176px;
+      background: var(--th-bg);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 0.65rem;
+      padding: 0.8rem 0.7rem;
     }
     .funnel-col h3 {
       font-size: 0.78rem;
@@ -452,7 +527,107 @@
       font-size: 0.8rem;
       margin-bottom: 0.35rem;
       padding: 0 0.4rem;
+      background: var(--input-bg);
+      color: var(--navy);
     }
+    .top-actions { display: flex; align-items: center; gap: 0.5rem; position: relative; }
+    .notif-wrap { position: relative; }
+    .notif-bell {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .notif-bell:hover { border-color: var(--accent); color: var(--accent); }
+    .notif-bell svg,
+    .notif-bell span { pointer-events: none; }
+    .notif-bell svg { width: 18px; height: 18px; }
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #fff;
+      font: 700 0.68rem/18px Inter, system-ui, sans-serif;
+      text-align: center;
+    }
+    .notif-panel {
+      display: block;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(380px, calc(100vw - 1.5rem));
+      max-height: min(70vh, 480px);
+      overflow: auto;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(10, 37, 64, 0.16);
+      z-index: 90;
+      padding: 0.9rem 1rem 1rem;
+    }
+    .notif-panel[hidden] { display: none !important; }
+    .notif-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.45rem;
+    }
+    .notif-head strong {
+      font-family: Sora, sans-serif;
+      font-size: 0.95rem;
+    }
+    .notif-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 0.85rem;
+    }
+    .notif-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.7rem 0.75rem;
+      margin-bottom: 0.5rem;
+      background: var(--bg);
+    }
+    .notif-item p { font-size: 0.84rem; color: var(--text); margin-top: 0.2rem; }
+    .notif-item strong { font-size: 0.88rem; }
+    .notif-item-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+    .exp-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      margin-left: 0.25rem;
+    }
+    .exp-tag.is-expired { background: #FEE2E2; color: #B91C1C; }
+    .exp-tag.is-soon { background: #FFEDD5; color: #C2410C; }
+    .exp-tag.is-warn { background: #FEF3C7; color: #B45309; }
+    html[data-theme="dark"] .exp-tag.is-expired { background: #3F1D1D; color: #FCA5A5; }
+    html[data-theme="dark"] .exp-tag.is-soon { background: #431407; color: #FDBA74; }
+    html[data-theme="dark"] .exp-tag.is-warn { background: #422006; color: #FCD34D; }
+    .field-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin: 0.85rem 0 0.2rem;
+      font-size: 0.86rem;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .field-check input { margin-top: 0.2rem; accent-color: var(--accent); }
     .funnel-card-actions { display: flex; gap: 0.25rem; flex-wrap: wrap; }
     .funnel-empty { font-size: 0.8rem; color: var(--muted); text-align: center; padding: 0.5rem 0; }
     .dash-kpis {
@@ -521,7 +696,7 @@
     }
     .dash-track {
       height: 10px;
-      background: #EEF2F7;
+      background: var(--track);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -548,6 +723,10 @@
       border: 1px solid #FECACA;
       border-radius: 10px;
     }
+    html[data-theme="dark"] .funnel-error {
+      background: #3F1D1D;
+      border-color: #7F1D1D;
+    }
     .dialog select, .dialog textarea {
       width: 100%;
       border: 1px solid var(--line);
@@ -555,6 +734,7 @@
       padding: 0 0.85rem;
       font-size: 16px;
       color: var(--navy);
+      background: var(--input-bg);
       outline: none;
       min-height: 46px;
     }
@@ -591,11 +771,14 @@
         white-space: nowrap;
         margin-bottom: 0;
       }
-      .table-wrap { display: none; }
-      .cards { display: block; }
+      .table-wrap { overflow-x: auto; }
+      .cards { display: none; }
       .brand-name { font-size: 0.92rem; }
       .wrap { padding: 1.4rem 1rem 2.5rem; }
       .page-title { font-size: 1.4rem; }
+      .page-head { flex-direction: column; align-items: stretch; }
+      .page-head .btn { width: 100%; }
+      .field-grid { grid-template-columns: 1fr; }
       .toolbar { flex-direction: column; align-items: stretch; }
       .toolbar .btn { width: 100%; }
       .stats-row { flex-direction: column; }
@@ -615,13 +798,39 @@
       <span class="brand-name">Identidade <em>Web</em></span>
       <span class="crm-label">CRM</span>
     </div>
-    <button type="button" id="logout">Sair</button>
+    <div class="top-actions">
+      <div class="notif-wrap">
+        <button type="button" class="notif-bell" id="notif-toggle" aria-expanded="false" aria-controls="notif-panel" aria-label="Avisos de domínio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-badge" hidden>0</span>
+        </button>
+        <div class="notif-panel" id="notif-panel" hidden>
+          <div class="notif-head">
+            <strong>Domínios</strong>
+            <button type="button" class="link-btn" id="notif-ics">Google Agenda</button>
+          </div>
+          <p class="notif-hint">Conecte o Google Agenda. A URL de retorno do sistema é https://www.identidadeweb.com/api/google/calendar/callback</p>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Ativar modo escuro">
+        <span class="theme-toggle-sun" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </span>
+        <span class="theme-toggle-knob" aria-hidden="true"></span>
+        <span class="theme-toggle-moon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3z"/></svg>
+        </span>
+      </button>
+      <button type="button" id="logout">Sair</button>
+    </div>
   </header>
 
   <div class="app-shell">
     <nav class="side-nav" aria-label="Menu do CRM">
-      <p class="side-nav-label">Menu</p>
+      <p class="side-nav-label">Visão</p>
       <button type="button" class="nav-item is-active" data-module="dashboard">Dashboard</button>
+      <p class="side-nav-label side-nav-label--gap">Operação</p>
       <button type="button" class="nav-item" data-module="funnel">Funil <span class="nav-count" id="count-leads">0</span></button>
       <button type="button" class="nav-item" data-module="clients">Clientes <span class="nav-count" id="count-clients">0</span></button>
       <button type="button" class="nav-item" data-module="finance">Financeiro</button>
@@ -633,8 +842,12 @@
     <div id="global-error" class="state" hidden>Não foi possível carregar.</div>
 
     <section data-module-panel="dashboard">
-      <h1 class="page-title">Dashboard</h1>
-      <p class="page-lead">Visão geral</p>
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-lead">Visão geral</p>
+        </div>
+      </div>
       <div class="dash-kpis" id="dash-kpis"></div>
       <div class="dash-grid">
         <article class="dash-panel">
@@ -646,11 +859,20 @@
           <div id="dash-origin"></div>
         </article>
       </div>
+      <article class="dash-panel" style="margin-top:0.85rem">
+        <h2>Domínios a vencer</h2>
+        <div id="dash-domains"></div>
+      </article>
     </section>
 
     <section data-module-panel="funnel" hidden>
-      <h1 class="page-title">Funil</h1>
-      <p class="page-lead">Origem do lead</p>
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Funil</h1>
+          <p class="page-lead">Leads por etapa</p>
+        </div>
+      </div>
+      <p class="filter-label">Origem</p>
       <div class="origin-chips">
         <button type="button" class="chip is-active" data-origin="all">Todas</button>
         <button type="button" class="chip" data-origin="Site">Site</button>
@@ -667,8 +889,11 @@
     </section>
 
     <section data-module-panel="clients" hidden>
-      <h1 class="page-title">Clientes</h1>
-      <div class="toolbar">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Clientes</h1>
+          <p class="page-lead">Cadastro e domínio</p>
+        </div>
         <button class="btn btn-primary" type="button" id="add-client-btn">+ Cliente</button>
       </div>
       <div class="panel">
@@ -694,8 +919,11 @@
     </section>
 
     <section data-module-panel="finance" hidden>
-      <h1 class="page-title">Financeiro</h1>
-      <div class="toolbar">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Financeiro</h1>
+          <p class="page-lead">Mensal e anual</p>
+        </div>
         <button class="btn btn-primary" type="button" id="add-finance-btn">+ Lançamento</button>
       </div>
       <div class="panel">
@@ -751,13 +979,19 @@
       <h2 id="client-modal-title">Novo cliente</h2>
       <form id="client-form" novalidate>
         <input type="hidden" id="client-id" />
-        <div class="field"><label for="client-name">Nome</label><input id="client-name" type="text" maxlength="120" required /></div>
-        <div class="field"><label for="client-company">Empresa</label><input id="client-company" type="text" maxlength="120" /></div>
-        <div class="field"><label for="client-phone">WhatsApp</label><input id="client-phone" type="tel" inputmode="numeric" /></div>
-        <div class="field"><label for="client-email">E-mail</label><input id="client-email" type="email" /></div>
-        <div class="field"><label for="client-domain">Domínio</label><input id="client-domain" type="text" placeholder="exemplo.com.br" /></div>
-        <div class="field"><label for="client-domain-exp">Validade do domínio</label><input id="client-domain-exp" type="date" /></div>
-        <div class="field"><label for="client-tools">Ferramentas</label><textarea id="client-tools" placeholder="GitHub, Vercel, Supabase..."></textarea></div>
+        <div class="field-grid">
+          <div class="field"><label for="client-name">Nome</label><input id="client-name" type="text" maxlength="120" required /></div>
+          <div class="field"><label for="client-company">Empresa</label><input id="client-company" type="text" maxlength="120" /></div>
+          <div class="field"><label for="client-phone">WhatsApp</label><input id="client-phone" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" /></div>
+          <div class="field"><label for="client-email">E-mail</label><input id="client-email" type="email" /></div>
+          <div class="field"><label for="client-domain">Domínio</label><input id="client-domain" type="text" placeholder="exemplo.com.br" /></div>
+          <div class="field"><label for="client-domain-exp">Validade</label><input id="client-domain-exp" type="date" /></div>
+          <div class="field field--full"><label for="client-tools">Ferramentas</label><textarea id="client-tools" placeholder="GitHub, Vercel, Supabase"></textarea></div>
+        </div>
+        <label class="field-check">
+          <input type="checkbox" id="client-gcal" checked />
+          <span>Criar lembrete no Google Agenda (o Agenda pode avisar no WhatsApp)</span>
+        </label>
         <p class="form-error" id="client-form-error"></p>
         <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close="client">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
       </form>
@@ -772,9 +1006,11 @@
       <form id="finance-form" novalidate>
         <input type="hidden" id="finance-id" />
         <div class="field"><label for="finance-client">Cliente</label><select id="finance-client" required></select></div>
-        <div class="field"><label for="finance-cycle">Ciclo</label><select id="finance-cycle" required><option value="mensal">Mensal</option><option value="anual">Anual</option></select></div>
-        <div class="field"><label for="finance-amount">Valor (R$)</label><input id="finance-amount" type="number" min="0" step="0.01" required /></div>
-        <div class="field"><label for="finance-date">Data do pagamento</label><input id="finance-date" type="date" /></div>
+        <div class="field-grid">
+          <div class="field"><label for="finance-cycle">Ciclo</label><select id="finance-cycle" required><option value="mensal">Mensal</option><option value="anual">Anual</option></select></div>
+          <div class="field"><label for="finance-amount">Valor (R$)</label><input id="finance-amount" type="number" min="0" step="0.01" required /></div>
+          <div class="field field--full"><label for="finance-date">Data do pagamento</label><input id="finance-date" type="date" /></div>
+        </div>
         <p class="form-error" id="finance-form-error"></p>
         <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close="finance">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
       </form>
@@ -782,6 +1018,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js"></script>
+  <script src="/js/theme.js"></script>
   <script src="/js/auth.js"></script>
   <script src="/js/crm-app.js"></script>
 </body>
