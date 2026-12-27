@@ -11,27 +11,29 @@ var ALLOWED_ORIGINS = [
 var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var CONTACT_FIELDS_FULL =
   'id,name,phone,source,company,project_interest,hosting_needs,message,stage,created_at';
+var CONTACT_FIELDS_WITH_STAGE = 'id,name,phone,source,stage,created_at';
 var CONTACT_FIELDS_CORE = 'id,name,phone,source,created_at';
 
+function fetchContactList(endpoint, serviceKey, fields) {
+  return fetch(endpoint + '?select=' + fields + '&order=created_at.desc', {
+    method: 'GET',
+    headers: serviceHeaders(serviceKey)
+  }).then(function (res) {
+    if (res.ok) return res.json();
+    return res.text().then(function (detail) {
+      console.error('crm api: list failed', fields, res.status, detail);
+      return null;
+    });
+  });
+}
+
 function listContactsFromSupabase(endpoint, serviceKey) {
-  return fetch(
-    endpoint + '?select=' + CONTACT_FIELDS_FULL + '&order=created_at.desc',
-    { method: 'GET', headers: serviceHeaders(serviceKey) }
-  ).then(function (listRes) {
-    if (listRes.ok) return listRes.json();
-    return listRes.text().then(function (detail) {
-      console.error('crm api: list failed (full fields)', listRes.status, detail);
-      return fetch(
-        endpoint + '?select=' + CONTACT_FIELDS_CORE + '&order=created_at.desc',
-        { method: 'GET', headers: serviceHeaders(serviceKey) }
-      ).then(function (fallbackRes) {
-        if (!fallbackRes.ok) {
-          return fallbackRes.text().then(function (fallbackDetail) {
-            console.error('crm api: list failed (core fields)', fallbackRes.status, fallbackDetail);
-            return { error: true };
-          });
-        }
-        return fallbackRes.json();
+  return fetchContactList(endpoint, serviceKey, CONTACT_FIELDS_FULL).then(function (rows) {
+    if (rows) return rows;
+    return fetchContactList(endpoint, serviceKey, CONTACT_FIELDS_WITH_STAGE).then(function (mid) {
+      if (mid) return mid;
+      return fetchContactList(endpoint, serviceKey, CONTACT_FIELDS_CORE).then(function (core) {
+        return core || { error: true };
       });
     });
   });

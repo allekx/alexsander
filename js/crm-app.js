@@ -515,8 +515,6 @@
       renderFunnel();
       api('/api/crm', 'PATCH', {
         id: id,
-        name: item.name,
-        phone: digits(item.phone),
         stage: nextStage
       }).then(function (res) {
         if (!res) return;
@@ -537,7 +535,7 @@
           renderFunnel();
           return;
         }
-        if (out.data && out.data.stage) item.stage = out.data.stage;
+        item.stage = nextStage;
         renderFunnel();
       }).catch(function () {
         item.stage = prevStage;
