@@ -1,6 +1,6 @@
-var auth = require('./lib/crm-auth');
-var notify = require('./lib/notify');
-var utils = require('./lib/renewal-utils');
+var auth = require('../lib/crm-auth');
+var notify = require('../lib/notify');
+var utils = require('../lib/renewal-utils');
 
 function missingTable(text) {
   return /does not exist|PGRST205|Could not find the table/i.test(String(text || ''));

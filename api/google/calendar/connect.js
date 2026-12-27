@@ -1,5 +1,5 @@
-var auth = require('../../lib/crm-auth');
-var gcal = require('../../lib/google-calendar');
+var auth = require('../../../lib/crm-auth');
+var gcal = require('../../../lib/google-calendar');
 
 module.exports = async function handler(req, res) {
   var ctx = await auth.requireCrmAuth(req, res);

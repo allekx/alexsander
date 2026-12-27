@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const utils = require('../api/lib/renewal-utils.js');
+const utils = require('../lib/renewal-utils.js');
 
 assert.equal(utils.addDaysISO('2027-03-20', 1), '2027-03-21');
 assert.equal(utils.addDaysISO('2027-03-20', -30), '2027-02-18');

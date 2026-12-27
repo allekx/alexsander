@@ -1,4 +1,4 @@
-var auth = require('./lib/crm-auth');
+var auth = require('../lib/crm-auth');
 
 var FIELDS = 'id,client_id,cycle,amount,payment_date,created_at,updated_at';
 

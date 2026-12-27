@@ -1,6 +1,6 @@
-var auth = require('./lib/crm-auth');
-var gcal = require('./lib/google-calendar');
-var utils = require('./lib/renewal-utils');
+var auth = require('../lib/crm-auth');
+var gcal = require('../lib/google-calendar');
+var utils = require('../lib/renewal-utils');
 
 var FIELDS =
   'id,client_id,service_name,service_type,identifier,expires_on,notes,remind_days,status,' +

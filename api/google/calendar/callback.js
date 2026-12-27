@@ -1,4 +1,4 @@
-var gcal = require('../../lib/google-calendar');
+var gcal = require('../../../lib/google-calendar');
 
 function redirect(res, url) {
   res.statusCode = 302;
