@@ -325,11 +325,19 @@ module.exports = async function handler(req, res) {
       if (!patchRes.ok) {
         var patchDetail = await patchRes.text();
         console.error('crm api: update failed', patchRes.status, patchDetail);
-        if (patchDetail.indexOf('stage') !== -1 && patchDetail.indexOf('does not exist') !== -1) {
-          sendJson(res, 500, { error: 'A coluna de etapa ainda não existe no banco.' });
+        var missingStage =
+          patchDetail.indexOf('stage') !== -1 &&
+          (patchDetail.indexOf('does not exist') !== -1 ||
+            patchDetail.indexOf('Could not find') !== -1 ||
+            patchDetail.indexOf('PGRST204') !== -1 ||
+            patchDetail.indexOf('schema cache') !== -1);
+        if (missingStage) {
+          sendJson(res, 500, {
+            error: 'Falta a coluna stage no Supabase. Rode: alter table public.contacts add column if not exists stage text default \'novo\';'
+          });
           return;
         }
-        sendJson(res, 500, { error: 'Não foi possível concluir a operação.' });
+        sendJson(res, 500, { error: 'Não foi possível salvar a etapa.' });
         return;
       }
       var patched = await patchRes.json();
